@@ -52,7 +52,7 @@ export function renderArchiveView(container, state, actions) {
         <div class="grade-pill" style="border-color:${gi.color};background:${gi.color}18;">
           <span class="grade-letter" style="color:${gi.color};">${gi.grade}</span>
           <div>
-            <div style="font-weight:700;font-size:12px;">${gi.score} / 100</div>
+            <div style="font-weight:700;font-size:13.5px;">${gi.score} / 100</div>
             <div class="card-note" style="font-size:10.5px;">${escapeHtml(gi.verdict)}</div>
           </div>
         </div>
@@ -109,7 +109,7 @@ export function renderArchiveView(container, state, actions) {
             <h2 class="card-title">세대교체 요약 지표</h2>
             <span class="badge badge-subtle">총 ${allGens.length}세대</span>
           </div>
-          <div class="stack-sm" style="font-size:12px;">
+          <div class="stack-sm" style="font-size:13.5px;">
             <div class="row-between"><span>은퇴 아카이브 세대</span><strong class="tabular">${archived.length}개</strong></div>
             <div class="row-between"><span>계승된 퍼스트파티 스튜디오</span><strong class="tabular text-purple">${state.studios.filter((s) => s.acquired).length}개</strong></div>
             <div class="row-between"><span>누적 독점 계약 체결</span><strong class="tabular">${state.stats.totalDealsSigned}건</strong></div>

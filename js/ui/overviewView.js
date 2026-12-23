@@ -3,12 +3,13 @@ import { getEraForMonth, formatMonth } from '../data/consoles.js';
 import { computeHardwareMetrics, computeOsMetrics, getCompetitorStandings } from '../engine/market.js';
 import { computeSystemSellerBoost } from '../engine/contracts.js';
 import { computeMarketingEffects } from '../engine/marketing.js';
+import { getGoals } from '../engine/guide.js';
 import { fmtMoney, fmtUnits, escapeHtml } from '../engine/state.js';
 
 function buildSvgLineChart(history, valueKey, color, label, unitSuffix = '') {
-  const pts = history.slice(-60);
+  const pts = history.filter((p) => p.monthIndex > 0).slice(-60);
   if (pts.length < 2) {
-    return `<div class="card-note" style="padding:28px 0;text-align:center;">+1M 진행 또는 자동 재생을 시작하면 실시간 추이 그래프가 그려집니다.</div>`;
+    return `<div class="card-note" style="padding:28px 0;text-align:center;">한 달 진행 또는 자동 재생을 시작하면 실시간 추이 그래프가 그려집니다.</div>`;
   }
   const w = 520, h = 160, pad = 26;
   const maxVal = Math.max(1, ...pts.map((p) => Number(p[valueKey]) || 0)) * 1.15;
@@ -29,14 +30,14 @@ function buildSvgLineChart(history, valueKey, color, label, unitSuffix = '') {
             <stop offset="100%" stop-color="${color}" stop-opacity="0.0"/>
           </linearGradient>
         </defs>
-        <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="rgba(255,255,255,0.12)"/>
-        <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"/>
+        <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="var(--line)"/>
+        <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="var(--line)" stroke-dasharray="4 4"/>
         <polygon points="${area}" fill="url(#grad-${valueKey})" />
         <polyline points="${coords.join(' ')}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-        <text x="${pad}" y="16" fill="#98a3b8" font-size="11">${escapeHtml(label)}</text>
-        <text x="${w - pad}" y="16" text-anchor="end" fill="#ffffff" font-size="12" font-weight="700">${escapeHtml(String(last))}${escapeHtml(unitSuffix)}</text>
-        <text x="${pad}" y="${h - 8}" fill="#7e879c" font-size="10">${escapeHtml(formatMonth(pts[0].monthIndex))}</text>
-        <text x="${w - pad}" y="${h - 8}" text-anchor="end" fill="#7e879c" font-size="10">${escapeHtml(formatMonth(pts[pts.length - 1].monthIndex))}</text>
+        <text x="${pad}" y="16" fill="var(--text-1)" font-size="11">${escapeHtml(label)}</text>
+        <text x="${w - pad}" y="16" text-anchor="end" fill="var(--text-0)" font-size="12" font-weight="700">${escapeHtml(String(last))}${escapeHtml(unitSuffix)}</text>
+        <text x="${pad}" y="${h - 8}" fill="var(--text-2)" font-size="10">${escapeHtml(formatMonth(pts[0].monthIndex))}</text>
+        <text x="${w - pad}" y="${h - 8}" text-anchor="end" fill="var(--text-2)" font-size="10">${escapeHtml(formatMonth(pts[pts.length - 1].monthIndex))}</text>
       </svg>
     </div>
   `;
@@ -54,14 +55,14 @@ export function renderOverviewView(container, state, actions) {
   container.innerHTML = `
     <div class="page-header">
       <div>
-        <h1 class="page-title">시장 개요 · ${escapeHtml(era.name)}</h1>
+        <h1 class="page-title">현황 · ${escapeHtml(era.name)}</h1>
         <p class="page-subtitle">${escapeHtml(era.description)} · 유행 장르: ${era.trendGenres.map((g) => `<span class="badge badge-accent">${escapeHtml(g)}</span>`).join(' ')}</p>
       </div>
       <div class="row-gap">
-        <button class="btn btn-primary" id="ov-step-btn">+1개월 시뮬레이션</button>
-        <button class="btn" id="ov-jump-contracts">독점 계약·M&amp;A</button>
-        <button class="btn" id="ov-jump-analytics">시장 분석</button>
-        <button class="btn" id="ov-jump-archive">세대·리포트</button>
+        <button class="btn btn-primary" id="ov-step-btn">+1개월</button>
+        <button class="btn" id="ov-jump-contracts">독점 계약·인수</button>
+        <button class="btn" id="ov-jump-analytics">그래프 분석</button>
+        <button class="btn" id="ov-jump-archive">차세대 출시·리포트</button>
       </div>
     </div>
 
@@ -75,7 +76,7 @@ export function renderOverviewView(container, state, actions) {
       <div class="metric-card">
         <div class="label">월간 판매량 (하드웨어)</div>
         <div class="value tabular">${fmtUnits(state.lastMonthUnits)}</div>
-        <div class="delta tabular">시스템 셀러 부스트 +${fmtUnits(boost.totalUnits)} (${boost.allCount}종 활성)</div>
+        <div class="delta tabular">인기 게임 효과 +${fmtUnits(boost.totalUnits)} (${boost.allCount}종 활성)</div>
       </div>
       <div class="metric-card">
         <div class="label">시장 점유율 · 브랜드</div>
@@ -88,9 +89,9 @@ export function renderOverviewView(container, state, actions) {
         <div class="delta tabular">월 매출 ${fmtMoney(state.lastMonthRevenueM)} · 대당 마진 $${hw.unitMargin}</div>
       </div>
       <div class="metric-card">
-        <div class="label">생태계 자산 (1P / PR)</div>
+        <div class="label">내 게임 회사</div>
         <div class="value tabular text-purple">${firstPartyCount} 스튜디오</div>
-        <div class="delta tabular">활성 PR ×${mkt.marketingMult.toFixed(2)} · 누적매출 ${fmtMoney(state.stats.cumulativeRevenueM)}</div>
+        <div class="delta tabular">광고 효과 ×${mkt.marketingMult.toFixed(2)} · 누적매출 ${fmtMoney(state.stats.cumulativeRevenueM)}</div>
       </div>
     </div>
 
@@ -111,8 +112,8 @@ export function renderOverviewView(container, state, actions) {
         </div>
         <div class="stack-sm">
           ${standings.map((row) => `
-            <div style="display:grid;grid-template-columns:180px 1fr 70px 60px;align-items:center;gap:10px;font-size:12px;">
-              <div style="font-weight:${row.isPlayer ? 700 : 500};color:${row.isPlayer ? '#fff' : '#b9c0d0'};">
+            <div style="display:grid;grid-template-columns:180px 1fr 70px 60px;align-items:center;gap:10px;font-size:13.5px;">
+              <div style="font-weight:${row.isPlayer ? 700 : 500};color:${row.isPlayer ? 'var(--text-0)' : 'var(--text-1)'};">
                 ${escapeHtml(row.name)}
               </div>
               <div class="bar"><div class="bar-fill" style="width:${Math.min(100, row.share)}%;background:${row.color};"></div></div>
@@ -125,9 +126,13 @@ export function renderOverviewView(container, state, actions) {
 
       <div class="stack-md">
         <div class="card">
+          <div class="card-header"><h2 class="card-title">목표</h2></div>
+          <ul class="goal-list">${getGoals(state).map((g) => `<li class="${g.done ? 'done' : ''}">${g.done ? '✔' : '○'} ${g.label}</li>`).join('')}</ul>
+        </div>
+        <div class="card">
           <div class="card-header">
-            <h2 class="card-title">번들 · 생태계 전략</h2>
-            <span class="badge badge-subtle tabular">실효가 $${hw.effectivePrice}</span>
+            <h2 class="card-title">할인 · 개발 지원금</h2>
+            <span class="badge badge-subtle tabular">할인 후 $${hw.effectivePrice}</span>
           </div>
           <div class="stack-sm">
             <div class="field">

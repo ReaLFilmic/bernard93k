@@ -5,6 +5,7 @@ import { computeHardwareMetrics, computeOsMetrics, stepMonth } from './engine/ma
 import { getLibraryStats } from './engine/hybridGames.js';
 import { archiveAndLaunchNextGeneration, simulateForwardMonths } from './engine/analytics.js';
 import { applyTechLocks, newTechIn, yearOf } from './data/tech.js';
+import { getAdvice, getGoals } from './engine/guide.js';
 import { Hardware3DStudio } from './studio/hardware3d.js';
 import { renderOverviewView } from './ui/overviewView.js';
 import { renderHardwareView } from './ui/hardwareView.js';
@@ -21,6 +22,15 @@ let currentTab = 'overview';
 let simTimer = null;
 let studio3d = null;
 let studioInitialized = false;
+let hardwareEra = null;
+let lastGuideHtml = '';
+
+const UI_KEY = 'silicon_era_ui';
+const HELP_KEY = 'silicon_era_help_seen';
+const UI_THEMES = { light: '밝게', dark: '어둡게', retro: '시대별 레트로' };
+const readPref = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+const writePref = (key, value) => { try { localStorage.setItem(key, value); } catch { /* 저장 못 해도 게임은 진행 */ } };
+let uiTheme = UI_THEMES[readPref(UI_KEY)] ? readPref(UI_KEY) : 'light';
 
 const dom = {
   hudDate: document.getElementById('hud-date'),
@@ -88,10 +98,15 @@ function showOs(root, state, a) {
 function updateHud() {
   const state = store.get();
   const uiEra = ['80', '90', '00', '10', '20'][Math.min(4, Math.floor(state.monthIndex / 120))];
-  if (document.documentElement.dataset.era !== uiEra) {
-    document.documentElement.dataset.era = uiEra;
+  if (hardwareEra !== uiEra) {
+    hardwareEra = uiEra;
     if (studio3d?.ready) studio3d.rebuildHardware(state);
   }
+  const root = document.documentElement;
+  root.dataset.ui = uiTheme;
+  if (uiTheme === 'retro') root.dataset.era = uiEra;
+  else delete root.dataset.era;
+  document.getElementById('btn-theme').textContent = `화면: ${UI_THEMES[uiTheme]}`;
   const era = getEraForMonth(state.monthIndex);
   const hw = computeHardwareMetrics(state);
   const os = computeOsMetrics(state);
@@ -120,6 +135,71 @@ function updateHud() {
   dom.vpHeat.textContent = hw.thermalStatus;
   dom.vpHeat.className = hw.thermalStatus === '양호' ? 'text-green' : hw.thermalStatus === '주의' ? 'text-amber' : 'text-red';
   dom.vpOsRam.textContent = `${os.ramOverheadPct}%`;
+  renderGuide(state);
+}
+
+function renderGuide(state) {
+  const bar = document.getElementById('guide-bar');
+  const advice = getAdvice(state);
+  const goals = getGoals(state);
+  const next = goals.find((g) => !g.done);
+  const html = `
+    <span class="guide-tag">지금 할 일</span>
+    <div class="guide-text"><strong>${escapeHtml(advice.title)}</strong><span>${escapeHtml(advice.detail)}</span></div>
+    <button class="guide-goal" id="guide-goal">목표 ${goals.filter((g) => g.done).length}/${goals.length}${next ? ` · 다음: ${escapeHtml(next.label)}` : ' · 전부 달성!'}</button>
+    <button class="btn btn-primary" id="guide-act">${escapeHtml(advice.action.label)}</button>`;
+  bar.className = `guide-bar ${advice.tone}`;
+  // 내용이 같으면 다시 그리지 않음 (자동 진행 중에도 버튼 클릭이 씹히지 않게)
+  if (html !== lastGuideHtml) {
+    lastGuideHtml = html;
+    bar.innerHTML = html;
+  }
+}
+
+function followAdvice() {
+  const state = store.get();
+  const { action } = getAdvice(state);
+  if (action.type === 'tab') switchTab(action.tab);
+  else if (action.type === 'step') actions.stepOnce();
+  else if (action.type === 'price') {
+    state.hardware.msrp = action.value;
+    actions.onHardwareChanged(false);
+    renderActiveTab();
+    toast(`판매가를 $${action.value}로 바꿨어.`, 'good');
+  } else if (action.type === 'grant') {
+    state.devGrantM = action.value;
+    actions.onStateChanged();
+    toast(`개발 지원금을 $${action.value}M로 줄였어.`, 'good');
+  }
+}
+
+function openHelp() {
+  setSpeed(0);
+  const goals = getGoals(store.get());
+  openModal(`
+    <div class="help">
+      <h2>게임 방법</h2>
+      <p>너는 <strong>게임기(콘솔) 회사 사장</strong>이야. 1980년부터 2026년까지 게임기를 만들어 팔면서 시장 점유율을 키우면 돼.</p>
+      <h3>이것만 반복하면 돼</h3>
+      <ol>
+        <li><strong>팔아서 남는지 확인</strong> — 판매가가 제조원가보다 비싸야 해. (예: 원가 $108이면 $149쯤)</li>
+        <li><strong>시간 흘리기</strong> — 위의 <em>▶ 느리게</em> 버튼(또는 스페이스바). 멈추려면 <em>⏸ 정지</em>.</li>
+        <li><strong>돈이 모이면 투자</strong> — 광고 → 독점 계약 → 게임 회사 인수 → 새 부품으로 성능 올리기</li>
+      </ol>
+      <p>뭘 할지 모르겠으면 화면 위쪽 <strong>'지금 할 일'</strong> 버튼만 눌러도 진행돼.</p>
+      <h3>단어 뜻</h3>
+      <dl>
+        <dt>제조원가</dt><dd>게임기 한 대 만드는 데 드는 돈</dd>
+        <dt>판매가</dt><dd>손님에게 받는 돈 (본체 설계 화면에서 조절)</dd>
+        <dt>시장 점유율</dt><dd>이번 달 팔린 게임기 중 내 것의 비율</dd>
+        <dt>기대감</dt><dd>높으면 잘 팔리지만, 성능보다 너무 높으면 '과장위험'이 쌓여 역풍을 맞아</dd>
+        <dt>독점 계약</dt><dd>돈을 주고 어떤 게임을 내 게임기에서 먼저, 또는 거기서만 나오게 하기</dd>
+        <dt>인수</dt><dd>게임 회사를 사서 그 회사 게임을 전부 내 것으로 만들기</dd>
+      </dl>
+      <h3>목표</h3>
+      <ul class="goal-list">${goals.map((g) => `<li class="${g.done ? 'done' : ''}">${g.done ? '✔' : '○'} ${escapeHtml(g.label)}</li>`).join('')}</ul>
+      <div style="text-align:right;"><button class="btn btn-primary" data-close-modal>알겠어, 시작할게</button></div>
+    </div>`);
 }
 
 async function ensureStudio3D() {
@@ -146,10 +226,15 @@ const actions = {
     store.pushEvent(text, kind);
   },
   stepOnce() {
+    const prevCash = store.get().cashM;
     const res = stepMonth(store.get());
     const fresh = store.get().monthIndex % 12 === 0 ? newTechIn(yearOf(store.get())) : [];
     if (fresh.length) toast(`${yearOf(store.get())}년 신기술 해금: ${fresh.join(', ')}`, 'good');
     updateHud();
+    if (prevCash >= 0 && store.get().cashM < 0 && store.get().speed > 0) {
+      setSpeed(0);
+      toast('현금이 바닥나서 시간을 멈췄어. 위의 안내를 확인해.', 'bad');
+    }
     if (res.done) {
       setSpeed(0);
       toast(res.message, 'good');
@@ -314,6 +399,19 @@ document.querySelectorAll('.speed-btn').forEach((btn) => {
 document.getElementById('btn-step-month')?.addEventListener('click', () => actions.stepOnce());
 document.getElementById('btn-quick-save')?.addEventListener('click', () => actions.save());
 
+// 안내 바 · 게임 방법 · 화면 색
+document.getElementById('guide-bar').addEventListener('click', (e) => {
+  if (e.target.closest('#guide-act')) followAdvice();
+  else if (e.target.closest('#guide-goal')) openHelp();
+});
+document.getElementById('btn-help').addEventListener('click', openHelp);
+document.getElementById('btn-theme').addEventListener('click', () => {
+  const keys = Object.keys(UI_THEMES);
+  uiTheme = keys[(keys.indexOf(uiTheme) + 1) % keys.length];
+  writePref(UI_KEY, uiTheme);
+  updateHud();
+});
+
 // Camera presets & turntable
 document.querySelectorAll('[data-cam]').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -339,8 +437,13 @@ window.addEventListener('keydown', (e) => {
 
 // Bootstrap
 const loaded = store.load();
+store.get().speed = 0;
 updateHud();
 renderActiveTab();
+if (!readPref(HELP_KEY)) {
+  openHelp();
+  writePref(HELP_KEY, '1');
+}
 if (loaded) {
   toast(`저장된 진행 시점(${escapeHtml(formatMonth(store.get().monthIndex))})을 불러왔습니다.`, 'info');
 }

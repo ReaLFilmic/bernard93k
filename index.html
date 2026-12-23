@@ -17,6 +17,7 @@
   }
   </script>
   <link rel="stylesheet" href="css/era.css" />
+  <link rel="stylesheet" href="css/readable.css" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -32,22 +33,22 @@
         </div>
         <div class="brand-text">
           <span class="brand-title">SILICON ERA</span>
-          <span class="brand-sub">STAGE 1–5 INTEGRATED · THREE r188</span>
+          <span class="brand-sub">콘솔 회사 경영 시뮬레이션</span>
         </div>
       </div>
 
       <div class="time-cluster">
         <div class="date-display">
           <span id="hud-date" class="tabular">1980년 1월</span>
-          <span id="hud-month-index" class="badge badge-subtle tabular">M001 / 564</span>
+          <span id="hud-month-index" class="badge badge-subtle tabular hidden">M001 / 564</span>
           <span id="hud-era" class="badge badge-accent">1980s 태동기</span>
         </div>
         <div class="speed-controls" role="group" aria-label="시뮬레이션 속도">
-          <button class="btn-icon speed-btn active" data-speed="0" title="일시정지 (Space)">⏸</button>
-          <button class="btn-icon speed-btn" data-speed="1" title="1x 느림">1×</button>
-          <button class="btn-icon speed-btn" data-speed="2" title="2x 보통">2×</button>
-          <button class="btn-icon speed-btn" data-speed="5" title="5x 빠름">5×</button>
-          <button id="btn-step-month" class="btn-step" title="1개월 진행">+1M</button>
+          <button class="btn-icon speed-btn active" data-speed="0" title="일시정지 (Space)">⏸ 정지</button>
+          <button class="btn-icon speed-btn" data-speed="1" title="자동 진행 (느리게)">▶ 느리게</button>
+          <button class="btn-icon speed-btn" data-speed="2" title="자동 진행 (보통)">보통</button>
+          <button class="btn-icon speed-btn" data-speed="5" title="자동 진행 (빠르게)">빠르게</button>
+          <button id="btn-step-month" class="btn-step" title="한 달만 진행">+1개월</button>
         </div>
       </div>
 
@@ -57,70 +58,72 @@
           <span id="hud-cash" class="kpi-value tabular">$12.0M</span>
         </div>
         <div class="kpi-pill">
-          <span class="kpi-label">점유율</span>
+          <span class="kpi-label">시장 점유율</span>
           <span id="hud-share" class="kpi-value tabular">0.0%</span>
         </div>
         <div class="kpi-pill">
-          <span class="kpi-label">설치 기반</span>
+          <span class="kpi-label">총 판매 대수</span>
           <span id="hud-install" class="kpi-value tabular">0</span>
         </div>
         <div class="kpi-pill">
-          <span class="kpi-label">Hype / 리스크</span>
+          <span class="kpi-label">기대감 / 과장위험</span>
           <span id="hud-hype" class="kpi-value tabular">24 / 0%</span>
         </div>
         <button id="btn-quick-save" class="btn btn-sm btn-ghost" title="브라우저 저장">저장</button>
+        <button id="btn-theme" class="btn btn-sm" title="화면 색 바꾸기">화면: 밝게</button>
+        <button id="btn-help" class="btn btn-sm btn-primary">게임 방법</button>
       </div>
     </header>
 
     <!-- Main Workspace -->
     <div class="workspace">
       <nav class="sidebar" aria-label="모듈 탐색">
-        <div class="nav-group-label">핵심 단계</div>
+        <div class="nav-group-label">콘솔 만들기</div>
         <button class="nav-item active" data-tab="overview">
-          <span class="nav-badge">1</span>
-          <span class="nav-label">시장 개요</span>
+          <span class="nav-badge">📊</span>
+          <span class="nav-label">현황</span>
         </button>
         <button class="nav-item" data-tab="hardware">
-          <span class="nav-badge">2</span>
-          <span class="nav-label">3D 하드웨어</span>
+          <span class="nav-badge">🎮</span>
+          <span class="nav-label">본체 설계</span>
         </button>
         <button class="nav-item" data-tab="os">
-          <span class="nav-badge">3</span>
-          <span class="nav-label">OS 빌더</span>
+          <span class="nav-badge">💻</span>
+          <span class="nav-label">운영체제(OS)</span>
         </button>
         <div class="nav-divider"></div>
-        <div class="nav-group-label">STAGE 4 확장</div>
+        <div class="nav-group-label">사업</div>
         <button class="nav-item" data-tab="library">
-          <span class="nav-badge accent">4</span>
-          <span class="nav-label">게임 라이브러리</span>
+          <span class="nav-badge">📚</span>
+          <span class="nav-label">게임 목록</span>
         </button>
         <button class="nav-item" data-tab="contracts">
-          <span class="nav-badge accent">4</span>
-          <span class="nav-label">계약 · M&amp;A</span>
+          <span class="nav-badge">🤝</span>
+          <span class="nav-label">독점 계약 · 인수</span>
         </button>
         <button class="nav-item" data-tab="marketing">
-          <span class="nav-badge accent">4</span>
-          <span class="nav-label">마케팅 · PR</span>
+          <span class="nav-badge">📣</span>
+          <span class="nav-label">광고</span>
         </button>
         <div class="nav-divider"></div>
-        <div class="nav-group-label">STAGE 5 분석 · 아카이브</div>
+        <div class="nav-group-label">기록</div>
         <button class="nav-item" data-tab="analytics">
-          <span class="nav-badge stage5">5</span>
-          <span class="nav-label">시장 분석</span>
+          <span class="nav-badge">📈</span>
+          <span class="nav-label">그래프 분석</span>
         </button>
         <button class="nav-item" data-tab="halloffame">
-          <span class="nav-badge stage5">5</span>
+          <span class="nav-badge">🏆</span>
           <span class="nav-label">명예의 전당</span>
         </button>
         <button class="nav-item" data-tab="archive">
-          <span class="nav-badge stage5">5</span>
-          <span class="nav-label">세대 · 리포트</span>
+          <span class="nav-badge">🔁</span>
+          <span class="nav-label">차세대 출시 · 리포트</span>
         </button>
         <div class="nav-divider"></div>
-        <div class="nav-group-label">검증 · 데이터</div>
+        <div class="nav-group-label">설정</div>
         <button class="nav-item" data-tab="qa">
-          <span class="nav-badge">Q</span>
-          <span class="nav-label">QA · 백업</span>
+          <span class="nav-badge">💾</span>
+          <span class="nav-label">저장 · 초기화</span>
         </button>
 
         <div class="sidebar-footer">
@@ -129,15 +132,16 @@
             <div id="sidebar-console-name" class="mini-card-title">AURA ONE</div>
             <div id="sidebar-os-name" class="mini-card-sub">AuraOS 1.0</div>
             <div class="mini-card-metrics tabular">
-              <span>HW <strong id="sidebar-hw-power">22</strong></span>
-              <span>UX <strong id="sidebar-os-ux">64</strong></span>
-              <span>LIB <strong id="sidebar-lib-count">0</strong></span>
+              <span>성능 <strong id="sidebar-hw-power">22</strong></span>
+              <span>OS <strong id="sidebar-os-ux">64</strong></span>
+              <span>게임 <strong id="sidebar-lib-count">0</strong></span>
             </div>
           </div>
         </div>
       </nav>
 
       <main class="main-stage">
+        <div id="guide-bar" class="guide-bar" aria-live="polite"></div>
         <!-- Shared Persistent 3D Viewport (shown in Hardware & OS tabs without rebuilding WebGL context) -->
         <section id="shared-studio-host" class="studio-split hidden">
           <div class="studio-viewport-wrap">
@@ -163,8 +167,8 @@
               </div>
             </div>
             <div class="viewport-telemetry">
-              <span class="tabular">BOM <strong id="vp-bom">$0</strong></span>
-              <span class="tabular">MSRP <strong id="vp-msrp">$0</strong></span>
+              <span class="tabular">제조원가 <strong id="vp-bom">$0</strong></span>
+              <span class="tabular">판매가 <strong id="vp-msrp">$0</strong></span>
               <span class="tabular">성능지수 <strong id="vp-power">0</strong></span>
               <span class="tabular">발열 <strong id="vp-heat">양호</strong></span>
               <span class="tabular">OS RAM <strong id="vp-os-ram">0%</strong></span>

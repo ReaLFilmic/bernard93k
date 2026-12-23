@@ -36,8 +36,8 @@ function buildEraStackedBarSvg(eras) {
     const y = padT + chartH * (1 - ratio);
     const val = maxVal * ratio;
     return `
-      <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,${ratio === 0 ? '0.16' : '0.06'})" ${ratio > 0 ? 'stroke-dasharray="3 4"' : ''}/>
-      <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#7e879c" font-size="10">${val >= 1000 ? `${(val / 1000).toFixed(1)}B` : `${Math.round(val)}M`}</text>
+      <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="var(--line)" ${ratio > 0 ? 'stroke-dasharray="3 4"' : ''}/>
+      <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--text-2)" font-size="10">${val >= 1000 ? `${(val / 1000).toFixed(1)}B` : `${Math.round(val)}M`}</text>
     `;
   }).join('');
 
@@ -52,17 +52,17 @@ function buildEraStackedBarSvg(eras) {
 
     return `
       <g>
-        <rect x="${bx.toFixed(1)}" y="${padT}" width="${barW.toFixed(1)}" height="${chartH}" rx="6" fill="rgba(255,255,255,0.025)"/>
+        <rect x="${bx.toFixed(1)}" y="${padT}" width="${barW.toFixed(1)}" height="${chartH}" rx="6" fill="var(--fill)"/>
         <rect x="${bx.toFixed(1)}" y="${(baseY - hwH).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, hwH).toFixed(1)}" fill="#0a84ff"/>
         <rect x="${bx.toFixed(1)}" y="${(baseY - hwH - royH).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, royH).toFixed(1)}" fill="#30d158"/>
         <rect x="${bx.toFixed(1)}" y="${(baseY - totalH).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, fpH).toFixed(1)}" rx="3" fill="#bf5af2"/>
-        <text x="${cx.toFixed(1)}" y="${(baseY - totalH - 7).toFixed(1)}" text-anchor="middle" fill="${e.totalRevenueM > 0 ? '#f5f7fb' : '#555d73'}" font-size="10.5" font-weight="700">
+        <text x="${cx.toFixed(1)}" y="${(baseY - totalH - 7).toFixed(1)}" text-anchor="middle" fill="${e.totalRevenueM > 0 ? 'var(--text-0)' : 'var(--text-2)'}" font-size="10.5" font-weight="700">
           ${e.totalRevenueM > 0 ? escapeHtml(fmtMoney(e.totalRevenueM)) : '미도달'}
         </text>
-        <text x="${cx.toFixed(1)}" y="${h - 20}" text-anchor="middle" fill="${e.active ? '#64d2ff' : '#b9c0d0'}" font-size="11.5" font-weight="${e.active ? 700 : 500}">
+        <text x="${cx.toFixed(1)}" y="${h - 20}" text-anchor="middle" fill="${e.active ? 'var(--cyan)' : 'var(--text-1)'}" font-size="11.5" font-weight="${e.active ? 700 : 500}">
           ${escapeHtml(e.shortName)}
         </text>
-        <text x="${cx.toFixed(1)}" y="${h - 6}" text-anchor="middle" fill="#7e879c" font-size="9.5">
+        <text x="${cx.toFixed(1)}" y="${h - 6}" text-anchor="middle" fill="var(--text-2)" font-size="9.5">
           ${e.monthsElapsed}M · 평균 ${e.avgShare.toFixed(1)}%
         </text>
       </g>
@@ -109,16 +109,16 @@ function buildGenreDonutSvg(genres) {
     <div class="donut-layout">
       <div class="donut-svg-wrap">
         <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="장르별 매출 비중">
-          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="22"/>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--line)" stroke-width="22"/>
           ${slices}
-          <text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#98a3b8" font-size="10">장르 기여 합계</text>
-          <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">${escapeHtml(fmtMoney(total))}</text>
+          <text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="var(--text-1)" font-size="10">장르 기여 합계</text>
+          <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="var(--text-0)" font-size="14" font-weight="800">${escapeHtml(fmtMoney(total))}</text>
         </svg>
       </div>
       <div class="stack-sm" style="flex:1;min-width:160px;">
         ${top.map((g) => `
           <div>
-            <div class="row-between" style="font-size:11.5px;margin-bottom:2px;">
+            <div class="row-between" style="font-size:13px;margin-bottom:2px;">
               <span style="display:flex;align-items:center;gap:6px;">
                 <i class="legend-dot" style="background:${g.color};"></i>
                 <strong>${escapeHtml(g.genre)}</strong>
@@ -181,19 +181,19 @@ function buildMultiLineSvg(history, activeKeys) {
   for (let t = 0; t < tickCount; t++) {
     const idx = Math.round((t / (tickCount - 1)) * (pts.length - 1));
     const x = padL + (idx / (pts.length - 1)) * cw;
-    ticks.push(`<text x="${x.toFixed(1)}" y="${h - 10}" text-anchor="${t === 0 ? 'start' : t === tickCount - 1 ? 'end' : 'middle'}" fill="#7e879c" font-size="10">${escapeHtml(formatMonth(pts[idx].monthIndex))}</text>`);
+    ticks.push(`<text x="${x.toFixed(1)}" y="${h - 10}" text-anchor="${t === 0 ? 'start' : t === tickCount - 1 ? 'end' : 'middle'}" fill="var(--text-2)" font-size="10">${escapeHtml(formatMonth(pts[idx].monthIndex))}</text>`);
   }
 
   return `
     <div class="chart-box">
       <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="최대 564개월 멀티 메트릭 추이 차트">
-        <line x1="${padL}" y1="${padT + ch}" x2="${w - padR}" y2="${padT + ch}" stroke="rgba(255,255,255,0.14)"/>
-        <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 4"/>
-        <line x1="${padL}" y1="${padT + ch / 2}" x2="${w - padR}" y2="${padT + ch / 2}" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3 4"/>
+        <line x1="${padL}" y1="${padT + ch}" x2="${w - padR}" y2="${padT + ch}" stroke="var(--line)"/>
+        <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="var(--line)" stroke-dasharray="3 4"/>
+        <line x1="${padL}" y1="${padT + ch / 2}" x2="${w - padR}" y2="${padT + ch / 2}" stroke="var(--line)" stroke-dasharray="3 4"/>
         ${genMarkers.join('')}
         ${lines}
         ${ticks.join('')}
-        <text x="${padL}" y="14" fill="#98a3b8" font-size="10.5">각 지표는 독립 스케일(최솟값~최댓값)로 정규화 표시됩니다 · 점선(G2+): 세대교체 시점</text>
+        <text x="${padL}" y="14" fill="var(--text-1)" font-size="10.5">각 지표는 독립 스케일(최솟값~최댓값)로 정규화 표시됩니다 · 점선(G2+): 세대교체 시점</text>
       </svg>
     </div>
   `;
@@ -213,7 +213,7 @@ export function renderAnalyticsView(container, state, actions) {
   container.innerHTML = `
     <div class="page-header">
       <div>
-        <h1 class="page-title">시장 분석 멀티 차트 · Stage 5</h1>
+        <h1 class="page-title">그래프 분석</h1>
         <p class="page-subtitle">1980~2026(${state.history.length} / ${TOTAL_MONTHS}M) 시대별·장르별 누적 매출, 수익 믹스 및 세대교체 마커 통합 분석</p>
       </div>
       <div class="row-gap">

@@ -67,14 +67,14 @@ export function renderMarketingView(container, state, actions) {
           </div>
           <div style="font-weight:700;font-size:13.5px;">${escapeHtml(ch.name)}</div>
           <div class="card-note" style="flex:1;">${escapeHtml(ch.desc)}</div>
-          <div class="row-between" style="font-size:11px;color:var(--text-1);padding-top:6px;border-top:1px solid var(--border-subtle);">
+          <div class="row-between" style="font-size:12.5px;color:var(--text-1);padding-top:6px;border-top:1px solid var(--border-subtle);">
             <span class="tabular">Hype +${ch.hypeGain}</span>
             <span class="tabular">도달 +${Math.round(ch.reach * 100)}%</span>
             <span class="tabular">${ch.duration}개월</span>
             <span class="tabular ${ch.overhypeRisk >= 15 ? 'text-amber' : 'text-green'}">리스크 +${ch.overhypeRisk}</span>
           </div>
-          <button class="btn btn-sm ${ch.unlocked ? 'btn-primary' : ''}" data-launch="${escapeHtml(ch.id)}" ${ch.unlocked ? '' : 'disabled'}>
-            ${ch.unlocked ? '캠페인 집행' : '시대 미도달'}
+          <button class="btn btn-sm ${ch.unlocked ? 'btn-primary' : ''}" data-launch="${escapeHtml(ch.id)}" ${ch.unlocked && state.cashM >= ch.costM ? '' : 'disabled'}>
+            ${!ch.unlocked ? '시대 미도달' : state.cashM >= ch.costM ? '광고 시작' : '돈 부족'}
           </button>
         </div>
       `).join('')}
@@ -91,7 +91,7 @@ export function renderMarketingView(container, state, actions) {
             const rem = c.endMonth - state.monthIndex + 1;
             const prog = Math.round(((c.duration - rem + 1) / c.duration) * 100);
             return `
-              <div class="card" style="padding:10px 12px;background:rgba(255,255,255,0.03);">
+              <div class="card" style="padding:10px 12px;background:var(--fill);">
                 <div class="row-between" style="margin-bottom:5px;">
                   <span><strong>${escapeHtml(c.name)}</strong> <span class="badge badge-subtle">${escapeHtml(c.targetGameTitle)}</span></span>
                   <span class="tabular card-note">남은 ${rem}개월 · 도달 +${Math.round(c.reach * 100)}%</span>

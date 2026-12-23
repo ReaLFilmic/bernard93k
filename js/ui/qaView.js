@@ -10,10 +10,10 @@ export function renderQaView(container, state, actions) {
   container.innerHTML = `
     <div class="page-header">
       <div>
-        <h1 class="page-title">QA 검증 · 데이터 관리 · Stage 5 통합 상태</h1>
+        <h1 class="page-title">저장 · 초기화 · 자동 검증</h1>
         <p class="page-subtitle">564개월 타임라인 정합성, CSV 라운드트립, 독점 부스트 단조 공식, Stage 5 분석·세대교체·리포트 생성을 검증합니다.</p>
       </div>
-      <span class="badge ${report.passed === report.total ? 'badge-green' : 'badge-red'}" style="font-size:12px;padding:5px 12px;">
+      <span class="badge ${report.passed === report.total ? 'badge-green' : 'badge-red'}" style="font-size:13.5px;padding:5px 12px;">
         QA ${report.passed} / ${report.total} PASS
       </span>
     </div>
@@ -26,10 +26,10 @@ export function renderQaView(container, state, actions) {
         </div>
         <div class="stack-sm">
           ${report.checks.map((c) => `
-            <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border-left:3px solid ${c.pass ? 'var(--green)' : 'var(--red)'};">
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--fill);border-left:3px solid ${c.pass ? 'var(--green)' : 'var(--red)'};">
               <span class="badge ${c.pass ? 'badge-green' : 'badge-red'}">${c.pass ? 'PASS' : 'FAIL'}</span>
               <div>
-                <div style="font-weight:600;font-size:12.5px;">${escapeHtml(c.name)}</div>
+                <div style="font-weight:600;font-size:14px;">${escapeHtml(c.name)}</div>
                 <div class="card-note">${escapeHtml(c.detail)}</div>
               </div>
             </div>
@@ -52,7 +52,7 @@ export function renderQaView(container, state, actions) {
               ['퍼스트파티 (1.20×)', bm.bFirst.units, '#bf5af2'],
             ].map(([label, u, color]) => `
               <div>
-                <div class="row-between" style="font-size:12px;margin-bottom:3px;">
+                <div class="row-between" style="font-size:13.5px;margin-bottom:3px;">
                   <span>${label}</span><strong class="tabular">+${u.toLocaleString()} 대/월</strong>
                 </div>
                 <div class="bar"><div class="bar-fill" style="width:${(u / maxUnits) * 100}%;background:${color};"></div></div>

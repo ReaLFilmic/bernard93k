@@ -107,7 +107,7 @@ export function renderHallOfFameView(container, state, actions) {
               <tr>
                 <td class="tabular text-muted">${i + 1}</td>
                 <td>
-                  <button class="btn-link" data-hof-detail="${escapeHtml(e.id)}" style="background:none;border:none;padding:0;color:#fff;font-weight:600;cursor:pointer;text-align:left;">
+                  <button class="btn-link" data-hof-detail="${escapeHtml(e.id)}" style="background:none;border:none;padding:0;color:var(--text-0);font-weight:600;cursor:pointer;text-align:left;">
                     ${escapeHtml(e.title)} ${e.isSystemSeller ? '<span class="text-amber">★</span>' : ''}
                   </button>
                   <div class="card-note">${escapeHtml(e.studioName)} · ${escapeHtml(e.genre)} ${e.source === 'csv' ? '· CSV' : ''}</div>
@@ -142,7 +142,7 @@ export function renderHallOfFameView(container, state, actions) {
                   <span class="badge badge-purple">${escapeHtml(s.tier)}</span>
                 </div>
                 <div class="card-note" style="margin:4px 0 8px;">${escapeHtml(s.flagship)} · ${escapeHtml(s.country)}</div>
-                <div class="row-between" style="font-size:11.5px;">
+                <div class="row-between" style="font-size:13px;">
                   <span>인수: ${escapeHtml(formatMonth(s.acquiredMonth || 0))}</span>
                   <strong class="text-purple">소유 IP ${ownCount}종</strong>
                 </div>

@@ -108,15 +108,15 @@ export function renderOsView(container, state, actions) {
       <div class="inspector-title">OS 성능 · RAM 오버헤드</div>
       <div class="stack-sm">
         <div>
-          <div class="row-between" style="font-size:12px;margin-bottom:4px;"><span>UX 점수 (시스템 셀러 시너지)</span><strong class="tabular">${metrics.uxScore} / 100</strong></div>
+          <div class="row-between" style="font-size:13.5px;margin-bottom:4px;"><span>UX 점수 (시스템 셀러 시너지)</span><strong class="tabular">${metrics.uxScore} / 100</strong></div>
           <div class="bar"><div class="bar-fill" style="width:${metrics.uxScore}%;background:var(--green);"></div></div>
         </div>
         <div>
-          <div class="row-between" style="font-size:12px;margin-bottom:4px;"><span>개발자 친화도</span><strong class="tabular">${metrics.devFriendliness} / 100</strong></div>
+          <div class="row-between" style="font-size:13.5px;margin-bottom:4px;"><span>개발자 친화도</span><strong class="tabular">${metrics.devFriendliness} / 100</strong></div>
           <div class="bar"><div class="bar-fill" style="width:${metrics.devFriendliness}%;background:var(--cyan);"></div></div>
         </div>
         <div>
-          <div class="row-between" style="font-size:12px;margin-bottom:4px;"><span>RAM 점유율 (허용치 ${metrics.ramCapPct}%)</span><strong class="tabular ${metrics.overloaded ? 'text-red' : ''}">${metrics.ramOverheadPct}%</strong></div>
+          <div class="row-between" style="font-size:13.5px;margin-bottom:4px;"><span>RAM 점유율 (허용치 ${metrics.ramCapPct}%)</span><strong class="tabular ${metrics.overloaded ? 'text-red' : ''}">${metrics.ramOverheadPct}%</strong></div>
           <div class="bar"><div class="bar-fill" style="width:${Math.min(100, metrics.ramOverheadPct)}%;background:${metrics.overloaded ? 'var(--red)' : 'var(--amber)'};"></div></div>
         </div>
       </div>

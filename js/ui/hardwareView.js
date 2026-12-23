@@ -114,39 +114,39 @@ export function renderHardwareView(container, state, actions) {
           <input type="range" id="hw-cool" min="1" max="${COOLING_SPECS.length}" step="1" value="${hw.coolingTier}" />
         </div>
         <div class="field">
-          <label>권장 소비자 가격(MSRP) <strong class="tabular">$${hw.msrp}</strong></label>
+          <label>판매가 <strong class="tabular">$${hw.msrp}</strong></label>
           <input type="range" id="hw-msrp" min="99" max="799" step="10" value="${hw.msrp}" />
         </div>
         <label class="toggle-row">
-          <span>기본 컨트롤러 동봉 (+$14 BOM)</span>
+          <span>기본 컨트롤러 동봉 (+$14 원가)</span>
           <input type="checkbox" id="hw-ctrl" ${hw.controllerIncluded ? 'checked' : ''} />
         </label>
       </div>
     </div>
 
     <div class="inspector-group">
-      <div class="inspector-title">BOM · 병목 진단</div>
+      <div class="inspector-title">원가 · 균형 진단</div>
       <div class="card" style="padding:12px;">
-        <div class="row-between" style="font-size:12px;margin-bottom:5px;">
-          <span>제조원가 (BOM)</span><strong class="tabular">$${metrics.bom}</strong>
+        <div class="row-between" style="font-size:13.5px;margin-bottom:5px;">
+          <span>제조원가</span><strong class="tabular">$${metrics.bom}</strong>
         </div>
-        <div class="row-between" style="font-size:12px;margin-bottom:5px;">
+        <div class="row-between" style="font-size:13.5px;margin-bottom:5px;">
           <span>대당 마진 (할인 반영)</span>
           <strong class="tabular ${metrics.unitMargin >= 0 ? 'text-green' : 'text-red'}">$${metrics.unitMargin}</strong>
         </div>
-        <div class="row-between" style="font-size:12px;margin-bottom:5px;">
+        <div class="row-between" style="font-size:13.5px;margin-bottom:5px;">
           <span>성능 / 시대 요구치</span>
           <strong class="tabular">${metrics.powerScore} / ${metrics.eraRequiredPower}</strong>
         </div>
-        <div class="row-between" style="font-size:12px;">
+        <div class="row-between" style="font-size:13.5px;">
           <span>열 상태</span>
           <strong class="${metrics.thermalStatus === '양호' ? 'text-green' : metrics.thermalStatus === '주의' ? 'text-amber' : 'text-red'}">${metrics.thermalStatus} (여유 ${metrics.thermalHeadroom})</strong>
         </div>
         ${metrics.bottleneckNotes.length ? `
-          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border-subtle);color:var(--amber);font-size:11.5px;">
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border-subtle);color:var(--amber);font-size:13px;">
             ${metrics.bottleneckNotes.map((n) => `• ${escapeHtml(n)}`).join('<br/>')}
           </div>
-        ` : `<div style="margin-top:8px;color:var(--green);font-size:11.5px;">• 병목 없음 — 균형 잡힌 하드웨어 설계입니다.</div>`}
+        ` : `<div style="margin-top:8px;color:var(--green);font-size:13px;">• 병목 없음 — 균형 잡힌 하드웨어 설계입니다.</div>`}
       </div>
     </div>
   `;

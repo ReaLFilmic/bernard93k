@@ -31,25 +31,30 @@ export function renderContractsView(container, state, actions) {
   container.innerHTML = `
     <div class="page-header">
       <div>
-        <h1 class="page-title">독점 계약 · M&amp;A 입찰전 · 시스템 셀러</h1>
+        <h1 class="page-title">독점 계약 · 게임 회사 인수</h1>
         <p class="page-subtitle">서드파티와 기간·완전 독점 계약을 체결하거나 경쟁사와 M&amp;A 입찰전을 벌여 핵심 IP를 퍼스트파티로 영구 확보하세요.</p>
       </div>
       <div class="row-gap">
-        <span class="badge badge-accent tabular">현금 ${fmtMoney(state.cashM)}</span>
-        <span class="badge badge-green tabular">시스템 셀러 부스트 +${fmtUnits(boost.totalUnits)}/월</span>
+        <span class="badge ${state.cashM < 0 ? 'badge-red' : 'badge-accent'} tabular">현금 ${fmtMoney(state.cashM)}</span>
+        <span class="badge badge-green tabular">인기 게임 효과 +${fmtUnits(boost.totalUnits)}/월</span>
       </div>
     </div>
 
     <div class="grid-2-1" style="margin-bottom:14px;">
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">하드웨어 판매량 부스트 공식 (실시간 연동)</h2>
-          <span class="card-note">HW ${hw.powerScore} · OS UX ${os.uxScore}</span>
+          <h2 class="card-title">여기서 뭘 해?</h2>
+          <span class="card-note">내 성능 ${hw.powerScore} · OS 편의 ${os.uxScore}</span>
         </div>
+        <p style="margin:0 0 8px;"><strong>왼쪽</strong>: 게임 하나에 돈을 주고 내 게임기로 데려오기. 평점 높은 '시스템 셀러'일수록 게임기가 더 팔려.<br/>
+        <strong>오른쪽</strong>: 게임 회사를 통째로 사기. 비싸지만 그 회사 게임이 전부 영구 독점이 돼.</p>
+        <p style="margin:0 0 8px;">효과 크기: 내 회사 게임 &gt; 완전 독점(계속) &gt; 기간 독점(18개월) &gt; 공동 마케팅(약하게)</p>
+        <details><summary>계산 공식 보기</summary>
         <div class="formula-box">
 monthlyBoost = Σ baseDemand × ((score-55)/45)^1.35 × exclusiveMult × hwFit × osSynergy × trendFit × exp(-age/halfLife) × sellerBonus
 계수: 퍼스트파티 <strong>${EXCLUSIVE_MULTS.first_party}×</strong> | 완전독점 <strong>${EXCLUSIVE_MULTS.full}×</strong> | 기간독점 <strong>${EXCLUSIVE_MULTS.timed}×</strong> | 공동마케팅 <strong>${EXCLUSIVE_MULTS.comarketing}×</strong> | 멀티 <strong>${EXCLUSIVE_MULTS.multi}×</strong>
         </div>
+        </details>
       </div>
 
       <div class="card">
@@ -59,7 +64,7 @@ monthlyBoost = Σ baseDemand × ((score-55)/45)^1.35 × exclusiveMult × hwFit �
         </div>
         <div class="stack-sm">
           ${boost.topContributors.length ? boost.topContributors.slice(0, 4).map((c) => `
-            <div class="row-between" style="font-size:12px;">
+            <div class="row-between" style="font-size:13.5px;">
               <span><strong>${escapeHtml(c.game.title)}</strong> <span class="badge badge-subtle">${DEAL_LABELS[c.effectiveDeal].split(' ')[0]}</span></span>
               <span class="tabular text-green">+${fmtUnits(c.units)}</span>
             </div>
@@ -84,7 +89,7 @@ monthlyBoost = Σ baseDemand × ((score-55)/45)^1.35 × exclusiveMult × hwFit �
             const studio = state.studios.find((s) => s.id === g.studioId);
             const rivalOwned = studio?.acquiredByRival;
             return `
-              <div class="card" style="padding:11px 12px;background:rgba(255,255,255,0.03);">
+              <div class="card" style="padding:11px 12px;background:var(--fill);">
                 <div class="row-between" style="margin-bottom:5px;">
                   <div>
                     <strong>${escapeHtml(g.title)}</strong>
@@ -95,13 +100,13 @@ monthlyBoost = Σ baseDemand × ((score-55)/45)^1.35 × exclusiveMult × hwFit �
                 </div>
                 ${rivalOwned ? `<div class="card-note text-red">경쟁사(${escapeHtml(rivalOwned)}) 산하 스튜디오 — 계약 불가</div>` : `
                   <div class="row-gap" style="margin-top:6px;">
-                    <button class="btn btn-xs" data-deal="${escapeHtml(g.id)}" data-dtype="comarketing" ${eff === 'comarketing' || eff === 'timed' || eff === 'full' ? 'disabled' : ''}>
+                    <button class="btn btn-xs" data-deal="${escapeHtml(g.id)}" data-dtype="comarketing" ${eff === 'comarketing' || eff === 'timed' || eff === 'full' || state.cashM < tCo.costM ? 'disabled' : ''}>
                       공동 ${fmtMoney(tCo.costM)}
                     </button>
-                    <button class="btn btn-xs btn-amber" data-deal="${escapeHtml(g.id)}" data-dtype="timed" ${eff === 'timed' || eff === 'full' ? 'disabled' : ''}>
-                      기간18M ${fmtMoney(tTimed.costM)}
+                    <button class="btn btn-xs btn-amber" data-deal="${escapeHtml(g.id)}" data-dtype="timed" ${eff === 'timed' || eff === 'full' || state.cashM < tTimed.costM ? 'disabled' : ''}>
+                      기간 18개월 ${fmtMoney(tTimed.costM)}
                     </button>
-                    <button class="btn btn-xs btn-success" data-deal="${escapeHtml(g.id)}" data-dtype="full" ${eff === 'full' ? 'disabled' : ''}>
+                    <button class="btn btn-xs btn-success" data-deal="${escapeHtml(g.id)}" data-dtype="full" ${eff === 'full' || state.cashM < tFull.costM ? 'disabled' : ''}>
                       완전독점 ${fmtMoney(tFull.costM)}
                     </button>
                   </div>
@@ -124,7 +129,7 @@ monthlyBoost = Σ baseDemand × ((score-55)/45)^1.35 × exclusiveMult × hwFit �
             const estM = (s.valuationM * eraScale).toFixed(1);
             const ipCount = state.games.filter((g) => g.studioId === s.id).length;
             return `
-              <div class="card" style="padding:11px 12px;background:rgba(255,255,255,0.03);">
+              <div class="card" style="padding:11px 12px;background:var(--fill);">
                 <div class="row-between">
                   <div>
                     <strong>${escapeHtml(s.name)}</strong>
@@ -134,7 +139,7 @@ monthlyBoost = Σ baseDemand × ((score-55)/45)^1.35 × exclusiveMult × hwFit �
                   </div>
                   ${s.acquired
                     ? '<span class="badge badge-green">인수됨</span>'
-                    : `<button class="btn btn-xs btn-primary" data-bid="${escapeHtml(s.id)}">입찰 (${estM}M$↑)</button>`
+                    : `<button class="btn btn-xs btn-primary" data-bid="${escapeHtml(s.id)}" ${state.cashM < Number(estM) * 1.06 ? 'disabled' : ''}>${state.cashM < Number(estM) * 1.06 ? '돈 부족 · ' : '인수 입찰 '}$${estM}M~</button>`
                   }
                 </div>
               </div>
