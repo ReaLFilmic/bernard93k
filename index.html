@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SILICON ERA — Stage 1–5 통합 콘솔·OS·분석·아카이브 시뮬레이션</title>
+  <meta name="description" content="1980년부터 2026년까지(564개월) 3D 하드웨어 CAD, 커스텀 OS 빌더, 게임 라이브러리, 독점 계약·M&A 입찰전, 시대별 마케팅 PR, 시장 분석 멀티 차트·명예의 전당·세대교체 아카이브를 통합한 웹 시뮬레이션." />
+  <link rel="stylesheet" href="./css/theme.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Command Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="5" width="18" height="14" rx="3" />
+            <circle cx="8" cy="12" r="2" />
+            <path d="M13 10h5M13 14h3" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">SILICON ERA</span>
+          <span class="brand-sub">STAGE 1–5 INTEGRATED · THREE r188</span>
+        </div>
+      </div>
+
+      <div class="time-cluster">
+        <div class="date-display">
+          <span id="hud-date" class="tabular">1980년 1월</span>
+          <span id="hud-month-index" class="badge badge-subtle tabular">M001 / 564</span>
+          <span id="hud-era" class="badge badge-accent">1980s 태동기</span>
+        </div>
+        <div class="speed-controls" role="group" aria-label="시뮬레이션 속도">
+          <button class="btn-icon speed-btn active" data-speed="0" title="일시정지 (Space)">⏸</button>
+          <button class="btn-icon speed-btn" data-speed="1" title="1x 느림">1×</button>
+          <button class="btn-icon speed-btn" data-speed="2" title="2x 보통">2×</button>
+          <button class="btn-icon speed-btn" data-speed="5" title="5x 빠름">5×</button>
+          <button id="btn-step-month" class="btn-step" title="1개월 진행">+1M</button>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-pill">
+          <span class="kpi-label">현금</span>
+          <span id="hud-cash" class="kpi-value tabular">$12.0M</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label">점유율</span>
+          <span id="hud-share" class="kpi-value tabular">0.0%</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label">설치 기반</span>
+          <span id="hud-install" class="kpi-value tabular">0</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label">Hype / 리스크</span>
+          <span id="hud-hype" class="kpi-value tabular">24 / 0%</span>
+        </div>
+        <button id="btn-quick-save" class="btn btn-sm btn-ghost" title="브라우저 저장">저장</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <nav class="sidebar" aria-label="모듈 탐색">
+        <div class="nav-group-label">핵심 단계</div>
+        <button class="nav-item active" data-tab="overview">
+          <span class="nav-badge">1</span>
+          <span class="nav-label">시장 개요</span>
+        </button>
+        <button class="nav-item" data-tab="hardware">
+          <span class="nav-badge">2</span>
+          <span class="nav-label">3D 하드웨어</span>
+        </button>
+        <button class="nav-item" data-tab="os">
+          <span class="nav-badge">3</span>
+          <span class="nav-label">OS 빌더</span>
+        </button>
+        <div class="nav-divider"></div>
+        <div class="nav-group-label">STAGE 4 확장</div>
+        <button class="nav-item" data-tab="library">
+          <span class="nav-badge accent">4</span>
+          <span class="nav-label">게임 라이브러리</span>
+        </button>
+        <button class="nav-item" data-tab="contracts">
+          <span class="nav-badge accent">4</span>
+          <span class="nav-label">계약 · M&amp;A</span>
+        </button>
+        <button class="nav-item" data-tab="marketing">
+          <span class="nav-badge accent">4</span>
+          <span class="nav-label">마케팅 · PR</span>
+        </button>
+        <div class="nav-divider"></div>
+        <div class="nav-group-label">STAGE 5 분석 · 아카이브</div>
+        <button class="nav-item" data-tab="analytics">
+          <span class="nav-badge stage5">5</span>
+          <span class="nav-label">시장 분석</span>
+        </button>
+        <button class="nav-item" data-tab="halloffame">
+          <span class="nav-badge stage5">5</span>
+          <span class="nav-label">명예의 전당</span>
+        </button>
+        <button class="nav-item" data-tab="archive">
+          <span class="nav-badge stage5">5</span>
+          <span class="nav-label">세대 · 리포트</span>
+        </button>
+        <div class="nav-divider"></div>
+        <div class="nav-group-label">검증 · 데이터</div>
+        <button class="nav-item" data-tab="qa">
+          <span class="nav-badge">Q</span>
+          <span class="nav-label">QA · 백업</span>
+        </button>
+
+        <div class="sidebar-footer">
+          <div class="console-mini-card">
+            <div id="sidebar-gen-label" class="mini-card-label">현재 플랫폼 · GEN 1</div>
+            <div id="sidebar-console-name" class="mini-card-title">AURA ONE</div>
+            <div id="sidebar-os-name" class="mini-card-sub">AuraOS 1.0</div>
+            <div class="mini-card-metrics tabular">
+              <span>HW <strong id="sidebar-hw-power">22</strong></span>
+              <span>UX <strong id="sidebar-os-ux">64</strong></span>
+              <span>LIB <strong id="sidebar-lib-count">0</strong></span>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <main class="main-stage">
+        <!-- Shared Persistent 3D Viewport (shown in Hardware & OS tabs without rebuilding WebGL context) -->
+        <section id="shared-studio-host" class="studio-split hidden">
+          <div class="studio-viewport-wrap">
+            <div class="viewport-toolbar">
+              <div class="viewport-title">
+                <span class="dot-live"></span>
+                <span id="viewport-mode-label">3D HARDWARE CAD</span>
+                <span id="viewport-spec-chip" class="badge badge-subtle tabular">BOX · $199</span>
+              </div>
+              <div class="camera-presets">
+                <button class="chip-btn active" data-cam="hero">히어로</button>
+                <button class="chip-btn" data-cam="front">전면</button>
+                <button class="chip-btn" data-cam="screen">스크린</button>
+                <button class="chip-btn" data-cam="rear">후면 I/O</button>
+                <button class="chip-btn" data-cam="top">상단</button>
+                <button id="btn-toggle-turntable" class="chip-btn" title="자동 회전">회전</button>
+              </div>
+            </div>
+            <div id="three-canvas-container" class="three-container">
+              <div id="three-fallback" class="three-fallback hidden">
+                <h3>3D 스튜디오 오프라인 안내</h3>
+                <p>Three.js r188 CDN(<code>cdn.jsdelivr.net</code>)에 연결할 수 없어 3D 뷰포트를 비활성화했습니다.<br/>시장·OS·라이브러리·계약·마케팅·분석·아카이브·QA 시뮬레이션은 정상 동작합니다.</p>
+              </div>
+            </div>
+            <div class="viewport-telemetry">
+              <span class="tabular">BOM <strong id="vp-bom">$0</strong></span>
+              <span class="tabular">MSRP <strong id="vp-msrp">$0</strong></span>
+              <span class="tabular">성능지수 <strong id="vp-power">0</strong></span>
+              <span class="tabular">발열 <strong id="vp-heat">양호</strong></span>
+              <span class="tabular">OS RAM <strong id="vp-os-ram">0%</strong></span>
+            </div>
+          </div>
+          <div id="studio-inspector" class="studio-inspector"></div>
+        </section>
+
+        <!-- Dynamic Tab Content -->
+        <section id="tab-content" class="tab-content"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Modal Layer -->
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-panel" class="modal-panel"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-root" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
