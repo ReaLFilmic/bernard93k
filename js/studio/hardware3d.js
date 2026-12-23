@@ -1272,6 +1272,7 @@ export class Hardware3DStudio {
     const ctrl = new THREE.Group();
     ctrl.position.set(cx, 0.135, cz);
     ctrl.rotation.set(0.18, -0.42, 0);
+    if (this.year < 1997) return this._buildRetroController(ctrl, mats, accentHex);
 
     // Central sculpted shell
     const bridge = new THREE.Mesh(this._rbox(0.84, 0.16, 0.46, 0.068, 4), mats.bodyMat);
@@ -1322,6 +1323,8 @@ export class Hardware3DStudio {
     const monCenterY = isHandheld ? 2.02 : 1.72;
     const monW = isHandheld ? 3.82 : 3.92;
     const monH = monW * (9 / 16) + 0.12;
+
+    if (this.year < 2000) return this._buildCrtTv(zMon, monCenterY, mats);
 
     const monGroup = new THREE.Group();
 
@@ -1375,6 +1378,92 @@ export class Hardware3DStudio {
     this.consoleGroup.add(monGroup);
   }
 
+  // 공통: 메시 하나 만들어 붙이기
+  _part(parent, geo, mat, x, y, z) {
+    const m = new this.THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+
+  _flat(color, roughness = 0.6) {
+    return this._mat(new this.THREE.MeshStandardMaterial({ color, roughness }));
+  }
+
+  // 80·90년대 브라운관 TV
+  _buildCrtTv(z, cy, mats) {
+    const THREE = this.THREE;
+    const g = new THREE.Group();
+    const shell = this._flat(this.year < 1990 ? 0x5a3820 : 0xb9b4a6);
+    const dark = this._flat(0x111214, 0.4);
+    const W = 3.6, H = 2.4;
+    this._part(g, this._rbox(W, H, 0.55, 0.12), shell, 0, cy, z - 0.27);
+    this._part(g, this._rbox(W * 0.72, H * 0.75, 0.8, 0.25), dark, 0, cy, z - 0.85);
+    this._part(g, this._rbox(2.84, 2.17, 0.08, 0.16), dark, -0.3, cy, z);
+    const sw = 2.64, sh = 1.98;
+    const geo = this._geo(new THREE.PlaneGeometry(sw, sh, 24, 18));
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, 0.11 * (1 - (2 * p.getX(i) / sw) ** 2) * (1 - (2 * p.getY(i) / sh) ** 2));
+    geo.computeVertexNormals();
+    this._part(g, geo, mats.screenMat, -0.3, cy, z + 0.05).castShadow = false;
+    for (const dy of [0.7, 0.3]) this._part(g, this._geo(new THREE.CylinderGeometry(0.13, 0.13, 0.1, 24)), mats.machinedSilver, 1.45, cy + dy, z + 0.04).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 9; i++) this._part(g, this._rbox(0.4, 0.035, 0.03, 0.01), dark, 1.45, cy - 0.15 - i * 0.085, z + 0.01);
+    const legH = cy - H / 2;
+    this._part(g, this._rbox(3.2, legH, 1.1, 0.04), this._flat(0x2a1a10), 0, legH / 2, z - 0.45);
+    this.consoleGroup.add(g);
+  }
+
+  // 80년대 카트리지 콘솔: 나뭇결 상판, 통풍 리브, 토글 스위치
+  _buildRetroConsole(hw, mats) {
+    const THREE = this.THREE;
+    const g = new THREE.Group();
+    const w = 2.6 * hw.width, h = 0.46 * hw.height * (hw.formFactor === 'slim' ? 0.65 : 1), d = 1.75 * hw.depth, z = 0.38;
+    const nineties = this.year >= 1990;
+    const black = this._flat(nineties ? 0x8d9096 : 0x17171a, 0.45);
+    const top = nineties ? this._flat(0xb4b6bb) : mats.bodyMat;
+    this._part(g, this._rbox(w, h * 0.55, d, 0.04), black, 0, h * 0.28, z);
+    this._part(g, this._rbox(w * 0.98, h * 0.45, d * 0.62, 0.03), top, 0, h * 0.77, z - d * 0.17);
+    for (let i = 0; i < 6; i++) this._part(g, this._rbox(w * 0.92, 0.04, 0.05, 0.01), black, 0, h + 0.015, z - d * 0.44 + i * 0.085);
+    if (nineties && hw.mediaTier >= 2) {
+      // 90년대 CD 뚜껑과 전원·오픈 버튼
+      this._part(g, this._geo(new THREE.CylinderGeometry(0.48, 0.5, 0.05, 40)), black, 0, h + 0.03, z - d * 0.12);
+      for (const x of [-0.34, 0.34]) this._part(g, this._geo(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 24)), black, x * w, h * 0.58, z + d * 0.3);
+    } else {
+    this._part(g, this._rbox(w * 0.36, 0.42, 0.14, 0.02), black, 0, h + 0.2, z + 0.02);
+    this._part(g, this._rbox(w * 0.28, 0.22, 0.02, 0.005), this._flat(hw.accentColor), 0, h + 0.24, z + 0.1);
+    for (const x of [-0.4, -0.27, 0.27, 0.4]) {
+      this._part(g, this._geo(new THREE.CylinderGeometry(nineties ? 0.09 : 0.028, nineties ? 0.09 : 0.035, nineties ? 0.07 : 0.24, 16)), nineties ? black : mats.machinedSilver, x * w, h * 0.55 + (nineties ? 0.02 : 0.1), z + d * 0.3).rotation.x = nineties ? 0 : 0.5;
+    }
+    }
+    this._part(g, this._geo(new THREE.SphereGeometry(0.035, 12, 12)), this._mat(new THREE.MeshBasicMaterial({ color: 0xff2a1a })), 0, h * 0.58, z + d * 0.36);
+    this._addContactShadow(g, 0, z, w * 1.2, d * 1.2, 0.7);
+    this.consoleGroup.add(g);
+    if (hw.controllerIncluded) this._buildController(w * 0.5 + 0.7, 0.92, mats, hw.accentColor);
+  }
+
+  // ~1982 조이스틱, ~1996 십자키 패드
+  _buildRetroController(ctrl, mats, accentHex) {
+    const THREE = this.THREE;
+    const black = this._flat(0x17171a, 0.45);
+    const red = this._flat(0xc81e1e, 0.35);
+    const cyl = (r, h) => this._geo(new THREE.CylinderGeometry(r, r, h, 20));
+    ctrl.position.y = 0.09;
+    if (this.year < 1983) {
+      this._part(ctrl, this._rbox(0.55, 0.16, 0.55, 0.04), black, 0, 0, 0);
+      this._part(ctrl, cyl(0.055, 0.5), black, 0, 0.32, 0);
+      this._part(ctrl, this._geo(new THREE.SphereGeometry(0.085, 16, 16)), black, 0, 0.58, 0);
+      this._part(ctrl, cyl(0.07, 0.05), red, -0.17, 0.1, -0.16);
+    } else {
+      this._part(ctrl, this._rbox(0.95, 0.11, 0.44, 0.03), mats.bodyMat, 0, 0, 0);
+      this._part(ctrl, this._rbox(0.24, 0.05, 0.08, 0.01), black, -0.27, 0.07, 0);
+      this._part(ctrl, this._rbox(0.08, 0.05, 0.24, 0.01), black, -0.27, 0.07, 0);
+      for (const x of [0.2, 0.34]) this._part(ctrl, cyl(0.055, 0.05), red, x, 0.07, 0.02);
+    }
+    this.consoleGroup.add(ctrl);
+  }
+
   rebuildHardware(state) {
     this.lastState = state;
     if (!this.ready) return;
@@ -1382,9 +1471,12 @@ export class Hardware3DStudio {
 
     const hw = state.hardware;
     const mats = this._makeCommonMaterials(hw);
+    this.year = 1980 + Math.floor(state.monthIndex / 12);
 
     if (hw.formFactor === 'handheld') {
       this._buildHandheld(hw, mats);
+    } else if (this.year < 2000 && hw.formFactor !== 'tower') {
+      this._buildRetroConsole(hw, mats);
     } else {
       this._buildDesktopConsole(hw, mats);
     }

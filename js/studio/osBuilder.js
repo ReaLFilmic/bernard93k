@@ -1,3 +1,4 @@
+import { renderRetroOs } from './retroOs.js';
 // osBuilder.js — 고해상도(1280×720 스케일 대응) 커스텀 OS Canvas 렌더링 & 3D 스크린 실시간 연동 + Web Audio 부트 신스
 import { formatMonth } from '../data/consoles.js';
 
@@ -216,6 +217,8 @@ function drawGenreArtwork(ctx, genre, x, y, w, h, seed, accent, isFocused) {
 
 export function renderOsCanvas(canvas, state, bootProgress = 1.0) {
   if (!canvas) return;
+  const year = 1980 + Math.floor((state.monthIndex || 0) / 12);
+  if (year < 2000) return renderRetroOs(canvas, state, bootProgress, year);
   const ctx = canvas.getContext('2d');
   const cw = canvas.width;
   const ch = canvas.height;

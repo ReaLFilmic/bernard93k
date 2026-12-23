@@ -87,6 +87,11 @@ function showOs(root, state, a) {
 
 function updateHud() {
   const state = store.get();
+  const uiEra = ['80', '90', '00', '10', '20'][Math.min(4, Math.floor(state.monthIndex / 120))];
+  if (document.documentElement.dataset.era !== uiEra) {
+    document.documentElement.dataset.era = uiEra;
+    if (studio3d?.ready) studio3d.rebuildHardware(state);
+  }
   const era = getEraForMonth(state.monthIndex);
   const hw = computeHardwareMetrics(state);
   const os = computeOsMetrics(state);
