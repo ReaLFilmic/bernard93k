@@ -12,7 +12,7 @@ export function renderLibraryView(container, state, actions) {
   const hw = computeHardwareMetrics(state);
   const os = computeOsMetrics(state);
 
-  let rows = state.games.slice();
+  let rows = state.games.filter((g) => g.releaseMonth <= state.monthIndex);
   if (uiFilter.q.trim()) {
     const q = uiFilter.q.trim().toLowerCase();
     rows = rows.filter((g) => g.title.toLowerCase().includes(q) || g.publisher.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q));

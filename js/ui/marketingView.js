@@ -59,7 +59,7 @@ export function renderMarketingView(container, state, actions) {
     </div>
 
     <div class="grid-3" style="margin-bottom:16px;">
-      ${channels.map((ch) => `
+      ${channels.filter((ch) => ch.unlocked).map((ch) => `
         <div class="card" style="opacity:${ch.unlocked ? 1 : 0.48};display:flex;flex-direction:column;gap:8px;">
           <div class="row-between">
             <span class="badge ${ch.unlocked ? 'badge-accent' : 'badge-subtle'}">${ch.unlocked ? escapeHtml(ch.audience) : `${formatMonth(ch.unlockMonth)} 해금`}</span>

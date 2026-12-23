@@ -18,9 +18,10 @@ import { renderHallOfFameView } from './ui/hallOfFameView.js';
 import { renderArchiveView } from './ui/archiveView.js';
 import { renderQaView } from './ui/qaView.js';
 
-import { renderDevView, renderRankView } from './ui/devView.js';
+import { renderRankView } from './ui/devView.js';
+import { renderCompanyView } from './ui/companyView.js';
 
-let currentTab = 'overview';
+let currentTab = 'dev';
 let simTimer = null;
 let studio3d = null;
 let studioInitialized = false;
@@ -336,6 +337,7 @@ const actions = {
 };
 
 function renderActiveTab() {
+  document.getElementById('guide-bar').style.display = currentTab === 'dev' ? 'none' : '';
   const state = store.get();
   const isStudio = currentTab === 'hardware' || currentTab === 'os';
 
@@ -349,7 +351,7 @@ function renderActiveTab() {
   } else {
     dom.studioHost.classList.add('hidden');
     dom.tabContent.classList.remove('hidden');
-    if (currentTab === 'dev') renderDevView(dom.tabContent, state, actions);
+    if (currentTab === 'dev') renderCompanyView(dom.tabContent, state, actions);
     else if (currentTab === 'rank') renderRankView(dom.tabContent, state);
     else if (currentTab === 'overview') renderOverviewView(dom.tabContent, state, actions);
     else if (currentTab === 'library') renderLibraryView(dom.tabContent, state, actions);
@@ -396,6 +398,18 @@ function setSpeed(speed) {
 document.querySelectorAll('.nav-item').forEach((btn) => {
   btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 });
+
+// 사이드바: 기본 3개만, 나머지는 더보기
+const side = document.querySelector('.sidebar');
+side.querySelectorAll('.nav-item').forEach((b) => {
+  b.classList.toggle('active', b.dataset.tab === currentTab);
+  if (!['dev', 'hardware', 'rank'].includes(b.dataset.tab)) b.classList.add('adv-item');
+});
+const more = document.createElement('button');
+more.className = 'nav-item';
+more.innerHTML = '<span class="nav-badge">⋯</span><span class="nav-label">더보기</span>';
+more.onclick = () => side.classList.toggle('adv');
+side.insertBefore(more, side.querySelector('.sidebar-footer'));
 
 // Time controls
 document.querySelectorAll('.speed-btn').forEach((btn) => {
@@ -446,7 +460,6 @@ store.get().speed = 0;
 updateHud();
 renderActiveTab();
 if (!readPref(HELP_KEY)) {
-  openHelp();
   writePref(HELP_KEY, '1');
 }
 if (loaded) {

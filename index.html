@@ -18,6 +18,7 @@
   </script>
   <link rel="stylesheet" href="css/era.css" />
   <link rel="stylesheet" href="css/readable.css" />
+  <link rel="stylesheet" href="css/company.css" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -79,7 +80,11 @@
     <div class="workspace">
       <nav class="sidebar" aria-label="모듈 탐색">
         <div class="nav-group-label">콘솔 만들기</div>
-        <button class="nav-item active" data-tab="overview">
+        <button class="nav-item" data-tab="dev">
+          <span class="nav-badge">🏠</span>
+          <span class="nav-label">내 회사</span>
+        </button>
+        <button class="nav-item" data-tab="overview">
           <span class="nav-badge">📊</span>
           <span class="nav-label">현황</span>
         </button>
@@ -93,10 +98,6 @@
         </button>
         <div class="nav-divider"></div>
         <div class="nav-group-label">사업</div>
-        <button class="nav-item" data-tab="dev">
-          <span class="nav-badge">🛠</span>
-          <span class="nav-label">게임 개발 · 출시</span>
-        </button>
         <button class="nav-item" data-tab="rank">
           <span class="nav-badge">🥇</span>
           <span class="nav-label">판매량 · 메타 · GOTY</span>

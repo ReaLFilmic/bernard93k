@@ -70,6 +70,8 @@ export function createInitialState() {
     launched: false,
     consoleDev: null,
     devGames: [],
+    staff: [],
+    engines: [],
 
     hardware: {
       name: 'AURA ONE',

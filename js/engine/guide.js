@@ -36,7 +36,7 @@ export function nextUpgrade(state) {
 }
 
 export function getAdvice(state) {
-  if (!state.launched && !(state.consoleDev > 0)) return { tone: 'warn', title: state.consoleDev === 0 ? '본체를 출시해' : '본체를 개발해', detail: '설계를 확인한 뒤 게임 개발 화면에서 진행해.', action: { type: 'tab', tab: 'dev', label: '게임 개발로' } };
+  if (!state.launched && !(state.consoleDev > 0)) return { tone: 'warn', title: state.consoleDev === 0 ? '본체를 출시해' : '본체를 개발해', detail: '설계를 확인한 뒤 게임 개발 화면에서 진행해.', action: { type: 'tab', tab: 'dev', label: '내 회사로' } };
   const hw = computeHardwareMetrics(state);
   const os = computeOsMetrics(state);
   const fx = computeMarketingEffects(state, hw, os);

@@ -2,6 +2,7 @@
 import { getEraForMonth, formatMonth } from '../data/consoles.js';
 
 export const SIZES = { small: ['소형', 0.8, 6, 66, 0.6], mid: ['중형', 3, 12, 73, 1.2], aaa: ['대작', 9, 20, 80, 2.4] };
+import { tickCompany } from './company.js';
 const scale = (m) => getEraForMonth(m).marketBaseMonthly / 320000;
 const quality = (s) => Math.min(1.2, Math.max(0.05, (s - 50) / 40)) ** 2;
 export const yearAt = (m) => 1980 + Math.floor(m / 12);
@@ -17,26 +18,6 @@ export function estSales(g, m) {
 /** 같은 장르 ±3개월 경쟁작 */
 export const rivalsFor = (s, genre, m) => s.games.filter((g) => g.genre === genre && g.releaseMonth <= s.monthIndex && Math.abs(g.releaseMonth - m) <= 3);
 
-export function startGame(s, { title, genre, size, polish }) {
-  const cost = gameCost(s, size, polish);
-  if (s.cashM < cost) return `개발비 $${cost}M가 필요해.`;
-  if (s.devGames.filter((g) => g.status === 'dev').length >= 3) return '동시에 3개까지만 개발할 수 있어.';
-  const months = SIZES[size][2] + polish;
-  s.devGames.push({ id: `own_${Date.now()}`, title, genre, size, polish, months, left: months, monthly: cost / months, status: 'dev', sales: 0, revenueM: 0 });
-  return null;
-}
-
-export function releaseGame(s, id, fitRatio, devFriendliness) {
-  const g = s.devGames.find((x) => x.id === id && x.status === 'ready');
-  if (!g || !s.launched) return;
-  const hit = s.devGames.filter((x) => x.status === 'released').length;
-  const trend = getEraForMonth(s.monthIndex).trendGenres.includes(g.genre) ? 4 : 0;
-  const raw = SIZES[g.size][3] + (fitRatio - 1) * 15 + (devFriendliness - 60) * 0.12 + g.polish + trend + Math.min(6, hit * 1.5) + Math.random() * 14 - 7;
-  Object.assign(g, { status: 'released', releaseMonth: s.monthIndex, score: Math.round(Math.min(98, Math.max(40, raw))) });
-  s.brand = Math.min(99, Math.max(10, s.brand + (g.score - 72) / 5));
-  log(s, `[자사 게임 출시] ${g.title} · 메타 ${g.score}`);
-}
-
 /** 매달 1회. 반환값 = 자사 신작이 끌어오는 본체 추가 판매량 */
 export function tickDev(s) {
   if (s.consoleDev > 0) {
@@ -44,6 +25,7 @@ export function tickDev(s) {
     s.cashM = +(s.cashM - consoleDevCost(s) / 6).toFixed(2);
     if (!s.consoleDev) log(s, '본체 개발 완료! 게임 개발 화면에서 출시해.');
   }
+  tickCompany(s);
   let boost = 0;
   for (const g of s.devGames) {
     if (g.status === 'dev') {

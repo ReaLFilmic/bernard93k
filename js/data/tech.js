@@ -28,7 +28,7 @@ export function sanitizeTech(state) {
 /** 화면(인스펙터·세대교체 창)의 잠긴 선택지를 비활성화 */
 export function applyTechLocks(root, state) {
   const y = yearOf(state);
-  const lock = (el, note) => { el.disabled = true; el.style.opacity = '0.4'; el.style.cursor = 'not-allowed'; if (note) note.append(` 🔒${el.dataset.year}`); };
+  const lock = (el, note) => { el.disabled = true; (note || el).style.display = 'none'; };
   for (const [attr, table] of [['ff', UNLOCK.ff], ['mat', UNLOCK.mat], ['kernel', UNLOCK.kernel], ['theme', UNLOCK.theme], ['app', UNLOCK.app]]) {
     root.querySelectorAll(`[data-${attr}]`).forEach((el) => {
       const u = table[el.dataset[attr]];
@@ -38,16 +38,16 @@ export function applyTechLocks(root, state) {
   for (const [sel, table] of [['#os-chime', UNLOCK.chime], ['#ng-ff', UNLOCK.ff], ['#ng-mat', UNLOCK.mat]]) {
     const el = root.querySelector(sel);
     if (!el) continue;
-    for (const o of el.options) if (table[o.value] > y) { o.disabled = true; o.text += ` 🔒${table[o.value]}`; }
-    if (el.selectedOptions[0]?.disabled) el.value = [...el.options].find((o) => !o.disabled).value;
+    for (const o of [...el.options]) if (table[o.value] > y) o.remove();
+    
     if (sel !== '#os-chime') el.dispatchEvent(new Event('change', { bubbles: true }));
   }
   for (const k of TIERS) {
     for (const el of root.querySelectorAll(`#hw-${k}, #ng-${k}`)) {
-      const max = maxTier(k, y), next = UNLOCK[k][max];
+      const max = maxTier(k, y);
       el.max = max;
       el.disabled = max === 1;
-      if (next) el.insertAdjacentHTML('afterend', `<div class="card-note">🔒 다음 단계 ${next}년 해금</div>`);
+      if (max === 1) (el.closest('.field') || el).style.display = 'none';
       if (el.id.startsWith('ng-')) el.dispatchEvent(new Event('input', { bubbles: true }));
     }
   }
