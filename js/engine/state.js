@@ -4,8 +4,8 @@ import { sanitizeTech } from '../data/tech.js';
 import { STUDIOS } from '../data/studios.js';
 import { TOTAL_MONTHS, formatMonth, getEraForMonth } from '../data/consoles.js';
 
-export const STORAGE_KEY = 'silicon_era_stage5_save_v1';
-export const LEGACY_STORAGE_KEYS = ['silicon_era_stage4_save_v1'];
+export const STORAGE_KEY = 'silicon_era_v7';
+export const LEGACY_STORAGE_KEYS = [];
 
 export function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));
@@ -67,6 +67,7 @@ export function createInitialState() {
     genTopGameUnits: 0,
     generations: [], // archived retired console generation snapshots
 
+    companyName: '',
     launched: false,
     consoleDev: null,
     devGames: [],

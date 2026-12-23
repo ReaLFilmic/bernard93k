@@ -402,5 +402,5 @@ export function getCompetitorStandings(state) {
     };
   });
 
-  return [playerRow, ...rows].sort((a, b) => b.share - a.share);
+  return [...(state.launched ? [playerRow] : []), ...rows].sort((a, b) => b.share - a.share);
 }

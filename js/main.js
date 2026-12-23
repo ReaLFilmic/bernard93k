@@ -86,7 +86,7 @@ function closeModal() {
 
 dom.modalRoot.addEventListener('click', (e) => {
   // 입찰 중에는 바깥 클릭으로 닫지 않음 (닫으면 시간이 멈춘 채 남음)
-  if (e.target === dom.modalRoot && !store.get().activeBid) closeModal();
+  if (e.target === dom.modalRoot && !store.get().activeBid && store.get().companyName) closeModal();
 });
 
 function showHardware(root, state, a) {
@@ -125,6 +125,8 @@ function updateHud() {
   dom.hudHype.textContent = `${Math.round(state.hype)} / ${Math.round(state.overhypeRisk)}%`;
 
   if (dom.sbGen) dom.sbGen.textContent = `현재 플랫폼 · GEN ${state.currentGeneration || 1}`;
+  document.querySelector('.brand-title').textContent = state.companyName || 'SILICON ERA';
+  if (dom.sbGen) dom.sbGen.textContent = `${state.launched ? '판매 중' : state.consoleDev == null ? '개발 전 · 미출시' : '개발 중 · 미출시'} · GEN ${state.currentGeneration || 1}`;
   dom.sbConsole.textContent = state.hardware.name;
   dom.sbOs.textContent = state.os.name;
   dom.sbHw.textContent = hw.powerScore;
@@ -174,6 +176,26 @@ function followAdvice() {
     actions.onStateChanged();
     toast(`개발 지원금을 $${action.value}M로 줄였어.`, 'good');
   }
+}
+
+function openSetup() {
+  setSpeed(0);
+  openModal(`<div class="co"><h2>🏢 게임기 회사 창업</h2><p>1980년 1월. 아직 만든 게임기는 없어.</p>
+    <h3>회사 이름</h3><input class="input" id="su-co" maxlength="20" placeholder="예: 별빛전자">
+    <h3>첫 게임기 이름</h3><input class="input" id="su-con" maxlength="24" placeholder="비우면 회사 이름 + ONE">
+    <p><button class="go" id="su-go">창업하기</button></p></div>`);
+  dom.modalPanel.querySelector('#su-go').onclick = () => {
+    const s = store.get();
+    const name = dom.modalPanel.querySelector('#su-co').value.trim();
+    if (!name) return toast('회사 이름을 적어줘.', 'bad');
+    s.companyName = name;
+    s.hardware.name = dom.modalPanel.querySelector('#su-con').value.trim() || `${name} ONE`;
+    if (!s.monthIndex) s.events = [];
+    store.pushEvent(`${name} 창업!`);
+    closeModal();
+    actions.onStateChanged();
+    if (studio3d?.ready) studio3d.rebuildHardware(s);
+  };
 }
 
 function openHelp() {
@@ -332,7 +354,7 @@ const actions = {
     updateHud();
     if (studio3d?.ready) studio3d.rebuildHardware(store.get());
     renderActiveTab();
-    toast('1980년 1월 초기 상태로 리셋했습니다.', 'info');
+    openSetup();
   },
 };
 
@@ -448,7 +470,7 @@ document.getElementById('btn-toggle-turntable')?.addEventListener('click', (e) =
 
 // Spacebar pause/play toggle (ignore when typing in inputs)
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+  if (e.code === 'Space' && store.get().companyName && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
     e.preventDefault();
     setSpeed(store.get().speed === 0 ? 1 : 0);
   }
@@ -465,3 +487,5 @@ if (!readPref(HELP_KEY)) {
 if (loaded) {
   toast(`저장된 진행 시점(${escapeHtml(formatMonth(store.get().monthIndex))})을 불러왔습니다.`, 'info');
 }
+
+if (!store.get().companyName) openSetup();
