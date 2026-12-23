@@ -1,3 +1,4 @@
+import { FORMS } from '../engine/market.js';
 // hardwareView.js — Stage 2 3D 하드웨어 디자인 CAD 인스펙터
 import { CPU_SPECS, GPU_SPECS, RAM_SPECS, MEDIA_SPECS, COOLING_SPECS, computeHardwareMetrics } from '../engine/market.js';
 import { escapeHtml } from '../engine/state.js';
@@ -42,7 +43,7 @@ export function renderHardwareView(container, state, actions) {
         ${FORM_FACTORS.map(([id, name, sub]) => `
           <button class="option-tile ${hw.formFactor === id ? 'active' : ''}" data-ff="${id}">
             <div class="option-tile-title">${name}</div>
-            <div class="option-tile-sub">${sub}</div>
+            <div class="option-tile-sub">${FORMS[id].note}</div>
           </button>
         `).join('')}
       </div>

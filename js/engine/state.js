@@ -67,6 +67,10 @@ export function createInitialState() {
     genTopGameUnits: 0,
     generations: [], // archived retired console generation snapshots
 
+    launched: false,
+    consoleDev: null,
+    devGames: [],
+
     hardware: {
       name: 'AURA ONE',
       formFactor: 'box', // box | slim | tower | wedge | handheld | monolith
@@ -313,6 +317,7 @@ class Store {
     return sanitizeTech({
       ...base,
       ...parsed,
+      launched: parsed.launched ?? parsed.monthIndex > 0,
       games: Array.isArray(parsed.games) ? mergeSeed(parsed.games) : base.games,
       version: 5,
       monthIndex: clamp(Math.floor(parsed.monthIndex), 0, TOTAL_MONTHS - 1),

@@ -18,6 +18,8 @@ import { renderHallOfFameView } from './ui/hallOfFameView.js';
 import { renderArchiveView } from './ui/archiveView.js';
 import { renderQaView } from './ui/qaView.js';
 
+import { renderDevView, renderRankView } from './ui/devView.js';
+
 let currentTab = 'overview';
 let simTimer = null;
 let studio3d = null;
@@ -261,6 +263,7 @@ const actions = {
       toast(res.message, 'bad');
       return res;
     }
+    Object.assign(store.get(), { launched: false, consoleDev: null });
     store.save();
     updateHud();
     if (studio3d?.ready) studio3d.rebuildHardware(store.get());
@@ -346,7 +349,9 @@ function renderActiveTab() {
   } else {
     dom.studioHost.classList.add('hidden');
     dom.tabContent.classList.remove('hidden');
-    if (currentTab === 'overview') renderOverviewView(dom.tabContent, state, actions);
+    if (currentTab === 'dev') renderDevView(dom.tabContent, state, actions);
+    else if (currentTab === 'rank') renderRankView(dom.tabContent, state);
+    else if (currentTab === 'overview') renderOverviewView(dom.tabContent, state, actions);
     else if (currentTab === 'library') renderLibraryView(dom.tabContent, state, actions);
     else if (currentTab === 'contracts') renderContractsView(dom.tabContent, state, actions);
     else if (currentTab === 'marketing') renderMarketingView(dom.tabContent, state, actions);

@@ -3,6 +3,7 @@ import { getEraForMonth, getActiveCompetitors, TOTAL_MONTHS, formatMonth } from 
 import { clamp } from './state.js';
 import { computeSystemSellerBoost } from './contracts.js';
 import { tickCampaigns } from './marketing.js';
+import { tickDev } from './devgames.js';
 
 export const CPU_SPECS = [
   { tier: 1, label: '8-bit 1.8MHz', power: 14, cost: 28, heat: 12 },
@@ -46,6 +47,16 @@ export const COOLING_SPECS = [
   { tier: 4, label: '베이퍼 챔버 · 리퀴드', cap: 110, cost: 48 },
 ];
 
+// cost: 원가, cool: 냉각, sale: 판매 배율
+export const FORMS = {
+  box: { cost: 0, cool: 0, sale: 1, note: '기준형 (장단점 없음)' },
+  slim: { cost: 6, cool: -10, sale: 1.08, note: '판매 +8% · 냉각 -10 · 원가 +$6' },
+  tower: { cost: 8, cool: 14, sale: 0.97, note: '냉각 +14 · 판매 -3% · 원가 +$8' },
+  wedge: { cost: 10, cool: 4, sale: 1.06, note: '앞이 낮은 경사형 · 판매 +6% · 냉각 +4 · 원가 +$10' },
+  handheld: { cost: 20, cool: -14, sale: 1.15, note: '성능 +6 · 판매 +15% · 냉각 -14 · 원가 +$20' },
+  monolith: { cost: 18, cool: 8, sale: 1.04, note: '성능 +5 · 판매 +4% · 냉각 +8 · 원가 +$18' },
+};
+
 export const MATERIAL_COST = {
   woodgrain: 14,
   abs_matte: 6,
@@ -72,7 +83,8 @@ export function computeHardwareMetrics(state) {
   const bottleneckPenalty = bottleneckGap > 34 ? clamp(1 - (bottleneckGap - 34) * 0.005, 0.72, 1.0) : 1.0;
 
   const totalHeat = cpu.heat * 0.45 + gpu.heat * 0.55;
-  const thermalHeadroom = cool.cap - totalHeat;
+  const form = FORMS[hw.formFactor] || FORMS.box;
+  const thermalHeadroom = cool.cap + form.cool - totalHeat;
   const thermalStatus = thermalHeadroom >= 12 ? '양호' : thermalHeadroom >= -4 ? '주의' : '스로틀링';
   const thermalPenalty = thermalHeadroom < -4 ? 0.84 : thermalHeadroom < 4 ? 0.94 : 1.0;
 
@@ -82,7 +94,7 @@ export function computeHardwareMetrics(state) {
   const shellCost = (MATERIAL_COST[hw.material] ?? 10) * (0.75 + hw.width * hw.height * hw.depth * 0.25);
   const controllerCost = hw.controllerIncluded ? 14 : 0;
   const bcCost = hw.backwardCompat && (state.currentGeneration || 1) > 1 ? 8 : 0;
-  const bom = Math.round(cpu.cost + gpu.cost + ram.cost + media.cost + cool.cost + shellCost + controllerCost + bcCost);
+  const bom = Math.round(cpu.cost + gpu.cost + ram.cost + media.cost + cool.cost + shellCost + controllerCost + bcCost + form.cost);
   const effectivePrice = Math.round(hw.msrp * (1 - state.bundleDiscountPct / 100));
   const unitMargin = effectivePrice - bom;
 
@@ -206,18 +218,19 @@ export function stepMonth(state) {
   const bcMult = state.hardware.backwardCompat && (state.currentGeneration || 1) > 1 ? 1.07 : 1.0;
 
   const rivalPowerTotal = competitors.reduce((s, c) => s + c.baseShare * (0.7 + c.brand / 150), 0.35);
-  const playerPowerWeight = 0.34 * hwAppeal * osAppeal * brandFactor * priceElasticity * bcMult;
+  const playerPowerWeight = 0.34 * hwAppeal * osAppeal * brandFactor * priceElasticity * bcMult * (FORMS[state.hardware.formFactor]?.sale ?? 1);
   const rawBaseUnits = Math.round(
     era.marketBaseMonthly * (playerPowerWeight / (playerPowerWeight + rivalPowerTotal)) * hypeAppeal * 0.72
   );
 
-  const monthlyUnits = Math.max(
+  const ownBoost = tickDev(state);
+  const monthlyUnits = !state.launched ? 0 : ownBoost + Math.max(
     1200,
     Math.round((rawBaseUnits + boost.totalUnits) * mkt.marketingMult * bundleMult * mkt.backlashPenalty)
   );
 
   const marketTotalUnits = Math.round(era.marketBaseMonthly * (1 + mkt.totalReach * 0.12) + boost.totalUnits * 0.65);
-  const marketShare = clamp((monthlyUnits / Math.max(1, marketTotalUnits)) * 100, 0.1, 88);
+  const marketShare = state.launched ? clamp((monthlyUnits / Math.max(1, marketTotalUnits)) * 100, 0.1, 88) : 0;
 
   // Financials: HW margin + Software royalty + 1st-party IP income - Fixed Opex - Dev Grant
   const hwRevenueM = +((monthlyUnits * hw.effectivePrice) / 1_000_000).toFixed(2);
@@ -230,7 +243,7 @@ export function stepMonth(state) {
   const softwareRoyaltyM = +(((state.installBase * attachRate * 4.2) / 1_000_000) * (0.6 + state.stats.totalDealsSigned * 0.03)).toFixed(2);
   const firstPartyCount = state.studios.filter((s) => s.acquired).length;
   const firstPartyRevenueM = +(firstPartyCount * (0.55 + (state.monthIndex / 564) * 1.4)).toFixed(2);
-  const fixedOpexM = 0.35 + (era.requiredPower / 100) * 1.6 + state.devGrantM;
+  const fixedOpexM = state.launched ? 0.35 + (era.requiredPower / 100) * 1.6 + state.devGrantM : 0.3;
 
   const totalRevenueM = +(hwRevenueM + softwareRoyaltyM + firstPartyRevenueM).toFixed(2);
   const netProfitM = +(hwProfitM + softwareRoyaltyM + firstPartyRevenueM - fixedOpexM).toFixed(2);
@@ -293,7 +306,7 @@ export function stepMonth(state) {
 
   // Drift brand gently toward performance quality
   const targetBrand = clamp(25 + marketShare * 0.9 + (os.uxScore - 50) * 0.25 + firstPartyCount * 2.5, 10, 99);
-  state.brand = +(state.brand + (targetBrand - state.brand) * 0.06).toFixed(1);
+  if (state.launched) state.brand = +(state.brand + (targetBrand - state.brand) * 0.06).toFixed(1);
 
   // Check notable releases this month
   const releasesNow = state.games.filter((g) => g.releaseMonth === state.monthIndex);
