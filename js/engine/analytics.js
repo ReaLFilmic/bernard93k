@@ -1,3 +1,4 @@
+import { sanitizeTech } from '../data/tech.js';
 // analytics.js — Stage 5 시장 분석, 명예의 전당, 세대교체 아카이브, PNG 요약 카드 & PDF/CSV 리포트 엔진
 import { ERAS, TOTAL_MONTHS, getEraForMonth, formatMonth, fromMonthIndex } from '../data/consoles.js';
 import { clamp, escapeHtml, fmtMoney, fmtUnits } from './state.js';
@@ -404,6 +405,7 @@ export function archiveAndLaunchNextGeneration(state, cfg = {}) {
   if (cfg.coolingTier != null) hw.coolingTier = clamp(Number(cfg.coolingTier), 1, 4);
   if (cfg.msrp != null) hw.msrp = clamp(Number(cfg.msrp), 99, 999);
   hw.backwardCompat = !!cfg.backwardCompat;
+  sanitizeTech(state);
 
   const os = state.os;
   if (cfg.osName) os.name = String(cfg.osName).trim().slice(0, 24) || `AuraOS ${nextGenNum}.0`;

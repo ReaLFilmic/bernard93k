@@ -4,6 +4,7 @@ import { store, fmtMoney, fmtUnits, escapeHtml } from './engine/state.js';
 import { computeHardwareMetrics, computeOsMetrics, stepMonth } from './engine/market.js';
 import { getLibraryStats } from './engine/hybridGames.js';
 import { archiveAndLaunchNextGeneration, simulateForwardMonths } from './engine/analytics.js';
+import { applyTechLocks, newTechIn, yearOf } from './data/tech.js';
 import { Hardware3DStudio } from './studio/hardware3d.js';
 import { renderOverviewView } from './ui/overviewView.js';
 import { renderHardwareView } from './ui/hardwareView.js';
@@ -61,6 +62,7 @@ function toast(msg, kind = 'info') {
 function openModal(html) {
   dom.modalPanel.innerHTML = html;
   dom.modalRoot.classList.remove('hidden');
+  queueMicrotask(() => applyTechLocks(dom.modalPanel, store.get()));
   dom.modalPanel.querySelectorAll('[data-close-modal]').forEach((b) => b.addEventListener('click', closeModal));
 }
 
@@ -73,6 +75,15 @@ dom.modalRoot.addEventListener('click', (e) => {
   // 입찰 중에는 바깥 클릭으로 닫지 않음 (닫으면 시간이 멈춘 채 남음)
   if (e.target === dom.modalRoot && !store.get().activeBid) closeModal();
 });
+
+function showHardware(root, state, a) {
+  renderHardwareView(root, state, a);
+  applyTechLocks(root, state);
+}
+function showOs(root, state, a) {
+  renderOsView(root, state, a);
+  applyTechLocks(root, state);
+}
 
 function updateHud() {
   const state = store.get();
@@ -131,6 +142,8 @@ const actions = {
   },
   stepOnce() {
     const res = stepMonth(store.get());
+    const fresh = store.get().monthIndex % 12 === 0 ? newTechIn(yearOf(store.get())) : [];
+    if (fresh.length) toast(`${yearOf(store.get())}년 신기술 해금: ${fresh.join(', ')}`, 'good');
     updateHud();
     if (res.done) {
       setSpeed(0);
@@ -179,13 +192,13 @@ const actions = {
     store.save();
     updateHud();
     if (studio3d?.ready) studio3d.rebuildHardware(store.get());
-    if (rerender) renderHardwareView(dom.studioInspector, store.get(), actions);
+    if (rerender) showHardware(dom.studioInspector, store.get(), actions);
   },
   onOsChanged(rerender = true) {
     store.save();
     updateHud();
     if (studio3d?.ready) studio3d.refreshOsTexture(store.get(), 1.0);
-    if (rerender) renderOsView(dom.studioInspector, store.get(), actions);
+    if (rerender) showOs(dom.studioInspector, store.get(), actions);
   },
   triggerBootPreview() {
     if (studio3d?.ready) {
@@ -238,8 +251,8 @@ function renderActiveTab() {
     dom.tabContent.classList.add('hidden');
     dom.vpMode.textContent = currentTab === 'hardware' ? '3D HARDWARE CAD' : 'LIVE OS DISPLAY';
     ensureStudio3D();
-    if (currentTab === 'hardware') renderHardwareView(dom.studioInspector, state, actions);
-    else renderOsView(dom.studioInspector, state, actions);
+    if (currentTab === 'hardware') showHardware(dom.studioInspector, state, actions);
+    else showOs(dom.studioInspector, state, actions);
   } else {
     dom.studioHost.classList.add('hidden');
     dom.tabContent.classList.remove('hidden');

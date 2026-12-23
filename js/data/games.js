@@ -1,5 +1,6 @@
 // games.js — 1980~2026 실제 게임 역사 기반 큐레이션 흥행작 시드 DB (564개월 정합성 검증 대상)
 import { toMonthIndex } from './consoles.js';
+import { EXTRA_GAMES } from './gamesExtra.js';
 
 const rawSeed = [
   // 1980s (15)
@@ -102,3 +103,13 @@ export const SEED_GAMES = rawSeed.map(([id, title, year, month, genre, studioId,
   dealCostM: 0,
   contractedAtMonth: null,
 }));
+
+const titleKey = (t) => String(t).toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
+const have = new Set(SEED_GAMES.map((g) => titleKey(g.title)));
+SEED_GAMES.push(...EXTRA_GAMES.filter((g) => !have.has(titleKey(g.title))));
+/** 옛 세이브에 확장 라인업 채워 넣기 */
+export function mergeSeed(games) {
+  const keys = new Set(games.map((g) => titleKey(g.title)));
+  const ids = new Set(games.map((g) => g.id));
+  return games.concat(SEED_GAMES.filter((g) => !ids.has(g.id) && !keys.has(titleKey(g.title))).map((g) => ({ ...g })));
+}

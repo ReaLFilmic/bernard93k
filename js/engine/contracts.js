@@ -54,7 +54,8 @@ export function computeGameBoostBreakdown(game, monthIndex, hwPower, osUxScore) 
     osSynergy *
     trendFit *
     hypeDecay *
-    sellerBonus
+    sellerBonus *
+    (effectiveDeal === 'multi' ? game.weight ?? 1 : 1)
   );
 
   return {

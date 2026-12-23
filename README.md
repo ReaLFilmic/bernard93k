@@ -99,3 +99,6 @@ SILICON_ERA/
 
 ## 실행 방법
 ES 모듈이라 index.html 더블클릭으로는 열리지 않습니다. 이 폴더에서 `python -m http.server 8000` 실행 후 http://localhost:8000 접속 (three.js CDN 때문에 인터넷 필요).
+
+## 시대별 기술 해금
+해금 연도는 js/data/tech.js, 확장 게임 라인업은 js/data/gamesExtra.js에서 고칠 수 있습니다.

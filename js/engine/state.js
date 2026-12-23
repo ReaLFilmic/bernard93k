@@ -1,5 +1,6 @@
 // state.js — 중앙 상태 관리 Store + Safe Formatting + LocalStorage/JSON Persistence (Stage 5 확장)
-import { SEED_GAMES } from '../data/games.js';
+import { SEED_GAMES, mergeSeed } from '../data/games.js';
+import { sanitizeTech } from '../data/tech.js';
 import { STUDIOS } from '../data/studios.js';
 import { TOTAL_MONTHS, formatMonth, getEraForMonth } from '../data/consoles.js';
 
@@ -96,7 +97,7 @@ export function createInitialState() {
         store: false,
         trophies: false,
         voice: false,
-        capture: true,
+        capture: false,
         cloud: false,
         streaming: false,
         modHub: false,
@@ -309,9 +310,10 @@ class Store {
     const genPeakShare = parsed.genPeakShare != null ? Number(parsed.genPeakShare) : Number(stats.peakShare) || 0;
     const genPeakMonthlyUnits = parsed.genPeakMonthlyUnits != null ? Number(parsed.genPeakMonthlyUnits) : Number(stats.peakMonthlyUnits) || 0;
 
-    return {
+    return sanitizeTech({
       ...base,
       ...parsed,
+      games: Array.isArray(parsed.games) ? mergeSeed(parsed.games) : base.games,
       version: 5,
       monthIndex: clamp(Math.floor(parsed.monthIndex), 0, TOTAL_MONTHS - 1),
       currentGeneration,
@@ -337,7 +339,7 @@ class Store {
         ...stats,
         totalGenerationsLaunched: Math.max(currentGeneration, Number(stats.totalGenerationsLaunched) || currentGeneration),
       },
-    };
+    });
   }
 }
 
