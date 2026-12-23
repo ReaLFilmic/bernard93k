@@ -126,13 +126,13 @@ export function renderOsView(container, state, actions) {
   const preview = container.querySelector('#os-2d-preview');
   renderOsCanvas(preview, state, 1.0);
 
-  const syncOs = () => {
+  const syncOs = (rerender = true) => {
     renderOsCanvas(preview, state, 1.0);
-    actions.onOsChanged();
+    actions.onOsChanged(rerender);
   };
 
-  container.querySelector('#os-name')?.addEventListener('change', (e) => { os.name = e.target.value.trim() || 'CustomOS'; syncOs(); });
-  container.querySelector('#os-slogan')?.addEventListener('change', (e) => { os.slogan = e.target.value.trim(); syncOs(); });
+  container.querySelector('#os-name')?.addEventListener('change', (e) => { os.name = e.target.value.trim() || 'CustomOS'; e.target.value = os.name; syncOs(false); });
+  container.querySelector('#os-slogan')?.addEventListener('change', (e) => { os.slogan = e.target.value.trim(); syncOs(false); });
   container.querySelector('#os-chime')?.addEventListener('change', (e) => { os.chimeType = e.target.value; playBootChime(os.chimeType); syncOs(); });
   container.querySelectorAll('[data-kernel]').forEach((b) => b.addEventListener('click', () => { os.kernel = b.dataset.kernel; syncOs(); }));
   container.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => { os.theme = b.dataset.theme; syncOs(); }));

@@ -161,7 +161,11 @@ export function renderHardwareView(container, state, actions) {
     actions.onHardwareChanged(false);
   };
 
-  container.querySelector('#hw-name')?.addEventListener('change', (e) => applyHw(() => { hw.name = e.target.value.trim() || 'CONSOLE'; }));
+  container.querySelector('#hw-name')?.addEventListener('change', (e) => {
+    hw.name = e.target.value.trim() || 'CONSOLE';
+    e.target.value = hw.name;
+    actions.onHardwareChanged(false);
+  });
   container.querySelectorAll('[data-ff]').forEach((btn) => btn.addEventListener('click', () => applyHw(() => { hw.formFactor = btn.dataset.ff; })));
   container.querySelectorAll('[data-mat]').forEach((btn) => btn.addEventListener('click', () => applyHw(() => { hw.material = btn.dataset.mat; })));
   container.querySelectorAll('[data-bcol]').forEach((btn) => btn.addEventListener('click', () => applyHw(() => { hw.primaryColor = btn.dataset.bcol; })));

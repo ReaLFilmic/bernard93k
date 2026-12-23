@@ -70,7 +70,8 @@ function closeModal() {
 }
 
 dom.modalRoot.addEventListener('click', (e) => {
-  if (e.target === dom.modalRoot) closeModal();
+  // 입찰 중에는 바깥 클릭으로 닫지 않음 (닫으면 시간이 멈춘 채 남음)
+  if (e.target === dom.modalRoot && !store.get().activeBid) closeModal();
 });
 
 function updateHud() {
@@ -180,11 +181,11 @@ const actions = {
     if (studio3d?.ready) studio3d.rebuildHardware(store.get());
     if (rerender) renderHardwareView(dom.studioInspector, store.get(), actions);
   },
-  onOsChanged() {
+  onOsChanged(rerender = true) {
     store.save();
     updateHud();
     if (studio3d?.ready) studio3d.refreshOsTexture(store.get(), 1.0);
-    renderOsView(dom.studioInspector, store.get(), actions);
+    if (rerender) renderOsView(dom.studioInspector, store.get(), actions);
   },
   triggerBootPreview() {
     if (studio3d?.ready) {
@@ -273,7 +274,11 @@ function setSpeed(speed) {
   const intervalMap = { 1: 1800, 2: 900, 5: 320 };
   if (intervalMap[speed]) {
     simTimer = setInterval(() => {
-      if (store.get().activeBid) return; // pause during live M&A bidding war!
+      if (store.get().activeBid) {
+        // 입찰 중에는 시간 정지 — 창이 안 보이면 계약 탭에서 다시 띄움
+        if (dom.modalRoot.classList.contains('hidden')) switchTab('contracts');
+        return;
+      }
       actions.stepOnce();
     }, intervalMap[speed]);
   }
