@@ -20,7 +20,7 @@ export function renderContractsView(container, state, actions) {
 
   // Candidate deals: un-owned games within [-12 .. +36] months of current date or high-profile upcoming
   const dealCandidates = state.games
-    .filter((g) => g.dealType !== 'first_party' && g.releaseMonth >= state.monthIndex - 6 && g.releaseMonth <= state.monthIndex + 48)
+    .filter((g) => g.dealType !== 'first_party' && g.releaseMonth > state.monthIndex && g.releaseMonth <= state.monthIndex + 2)
     .sort((a, b) => b.score - a.score || a.releaseMonth - b.releaseMonth)
     .slice(0, 14);
 

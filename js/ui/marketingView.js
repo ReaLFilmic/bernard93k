@@ -11,7 +11,7 @@ export function renderMarketingView(container, state, actions) {
   const channels = getAvailableChannels(state.monthIndex);
 
   const targetOptions = state.games
-    .filter((g) => g.releaseMonth >= state.monthIndex - 6 && g.releaseMonth <= state.monthIndex + 18)
+    .filter((g) => g.releaseMonth >= state.monthIndex - 6 && g.releaseMonth <= state.monthIndex + 2)
     .sort((a, b) => b.score - a.score)
     .slice(0, 12);
 

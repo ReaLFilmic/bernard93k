@@ -20,3 +20,8 @@
 .co-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;text-align:center}.co-shelf img{width:100%;border-radius:8px}
 .co-pts{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;font-size:26px;font-weight:800;margin:10px 0}
 .ico{font-size:22px;margin-right:5px;vertical-align:middle}
+.co{max-width:1000px}
+.steps{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.steps span{flex:1;text-align:center;padding:8px;border-radius:10px;border:1px solid var(--line);font-weight:700;opacity:.5;white-space:nowrap}
+.steps span.on{opacity:1;background:#ef4444;border-color:#ef4444;color:#fff}
+#w3d{margin-bottom:8px;border-radius:16px;overflow:hidden;background:linear-gradient(#1e3a5f,#0f172a)}
+.co-deals{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;text-align:center}.co-deals img{width:150px;border-radius:8px}.co-deals button{width:100%}

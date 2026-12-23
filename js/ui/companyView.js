@@ -1,3 +1,5 @@
+import { mountWorld } from './world3d.js';
+import { calculateDealTerms, executeGameDeal, DEAL_LABELS } from '../engine/contracts.js';
 import { cover, ICONS } from './art.js';
 import * as C from '../engine/company.js';
 import { SIZES, gameCost, consoleDevCost, rivalsFor, yearAt } from '../engine/devgames.js';
@@ -5,7 +7,8 @@ import { computeHardwareMetrics } from '../engine/market.js';
 import { getEraForMonth } from '../data/consoles.js';
 import { fmtUnits, fmtMoney, escapeHtml as esc } from '../engine/state.js';
 
-const ui = { tab: 'make', title: '', en: '', genre: '', size: 'small', focus: 'plan', engine: '', polish: 0 };
+const DEALT = ['timed', 'full', 'comarketing', 'first_party'];
+const ui = { tab: '', title: '', en: '', genre: '', size: 'small', focus: 'plan', engine: '', polish: 0 };
 let last = '';
 let timer = null;
 const COLOR = { boss: '#64748b', plan: '#f59e0b', code: '#0a84ff', art: '#ec4899', sound: '#30d158' };
@@ -34,10 +37,18 @@ export function renderCompanyView(el, s, actions) {
   else if (!s.launched) next = ['② 본체를 출시하자', '출시해야 팔리기 시작해.', 'clanch', '본체 출시'];
   else if (ready) next = [`『${esc(ready.title)}』 완성!`, '출시하면 리뷰가 나와.', 'rel', '출시하고 리뷰 보기'];
   else if (dev || eng) next = ['개발 중', `${(dev || eng).left}개월 남음`, 'skip', '완성까지 시간 보내기'];
-  else next = ['③ 새 게임을 만들자', '아래에서 고르고 [개발 시작]. 직원이 많을수록 점수가 올라.', 'step', '한 달 보내기'];
+  else next = ['③ 새 게임을 만들자', '3D 화면의 개발실(빨간 화살표)을 눌러.', 'open', '🛠 개발실 열기'];
 
+  const upcoming = s.games.filter((g) => g.releaseMonth > s.monthIndex && g.releaseMonth <= s.monthIndex + 2 && !DEALT.includes(g.dealType));
+  const studioOf = (g) => s.studios.find((x) => x.id === g.studioId)?.name || '';
+  const dealArt = (g) => cover(g.title, g.genre, studioOf(g), s.hardware.name);
   let body = '';
-  if (ui.tab === 'make') {
+  if (ui.tab === 'deal') {
+    const offer = (g, type, name) => { const t = calculateDealTerms(s, g, type); return btn(`deal:${type}`, `${name} ${fmtMoney(t.costM)}`, g.id, type === 'timed' ? 'go' : '', s.cashM < t.costM || t.rel < t.minAffinity); };
+    body = `<h3>2달 안에 나오는 게임 — 돈을 내고 계약하면 내 게임기가 더 팔려</h3><p>효과: 완전 독점 &gt; 기간 독점 &gt; 공동 광고</p>`
+      + (upcoming.length ? `<div class="co-deals">${upcoming.map((g) => `<div><img src="${dealArt(g)}"><p><b>${g.releaseMonth - s.monthIndex}달 뒤 출시</b> · 예상 ${g.score}점<br><small>${esc(studioOf(g))}</small></p>${offer(g, 'timed', '기간 독점')}${offer(g, 'full', '완전 독점')}${offer(g, 'comarketing', '공동 광고')}</div>`).join('')}</div>` : '<p>지금은 없어. 시간을 보내면 새 게임이 나타나.</p>')
+      + `<h3>계약한 게임</h3>${s.games.filter((g) => DEALT.includes(g.dealType) && g.contractedAtMonth != null).map((g) => `<div class="co-row"><span>${esc(g.title)}</span><b>${DEAL_LABELS[g.dealType]}</b></div>`).join('') || '<p>아직 없어.</p>'}`;
+  } else if (ui.tab === 'make') {
     if (dev) {
       const p = 100 * (1 - dev.left / dev.months);
       body = office(s, true, p >= 80) + `<div class="co-pts">${Object.keys(C.ROLES).map((r) => `<span>${MARK[r]} ${Math.round(p * (0.6 + 0.1 * Math.max(1, ...s.staff.filter((c) => c.role === r).map((c) => c.skill))))}</span>`).join('')}</div><h3>『${esc(dev.title)}』 · ${p < 30 ? '기획' : p < 80 ? '제작' : '버그 잡기'} 단계</h3>${bar(`${Math.round(p)}%`, p)}`;
@@ -64,17 +75,31 @@ export function renderCompanyView(el, s, actions) {
   } else if (ui.tab === 'engine') {
     body = s.engines.map((e) => bar(`${esc(e.name)} ${e.level}단계 ${e.left ? `(${e.left}개월)` : '완성'}`, 100 * (1 - e.left / e.months))).join('')
       + (!eng && C.nextLv(s) > C.ownedLv(s) ? `<h3>${C.nextLv(s)}단계 엔진 만들기 — 기술 점수가 올라</h3><input class="input" data-in="en" placeholder="엔진 이름" value="${esc(ui.en)}"><p>${btn('engine', `엔진 개발 ($${C.engineCost(s)}M)`, '', 'go')}</p>` : eng ? '' : '<p>지금 시대의 최신 엔진을 갖고 있어.</p>');
-  } else {
+  } else if (ui.tab === 'games') {
     const mine = [...s.devGames].reverse().filter((g) => g.status === 'released');
     body = mine.length ? `<div class="co-shelf">${mine.map((g) => `<div><img src="${art(s, g)}"><p><b>메타 ${g.score}</b><br>${fmtUnits(g.sales)}장 · ${fmtMoney(g.revenueM)}<br><small>경쟁작 ${rivalsFor(s, g.genre, g.releaseMonth).length}개</small></p>${g.reviews ? btn('review', '리뷰 보기', g.id) : ''}</div>`).join('')}</div>` : '<p>출시한 게임이 없어.</p>';
   }
 
-  const html = `<div class="co"><div class="co-next"><small>지금 할 일 · 현금 ${fmtMoney(s.cashM)}</small><h2>${next[0]}</h2><p>${next[1]}</p>${timer ? btn('skip', '⏸ 멈추기', '', 'go') : btn(next[2], next[3], ready?.id, 'go')}</div>
-    <div>${chips('tab', [['make', '🛠 게임 만들기'], ['staff', `👥 직원 ${s.staff.length}`], ['engine', '⚙ 엔진'], ['games', '💿 내 게임']])}</div><div class="co-box">${body}</div></div>`;
+  const step = !s.launched ? (s.consoleDev === 0 ? 1 : 0) : ready ? 3 : 2;
+  const html = `<div class="co"><div class="steps">${['① 본체 개발', '② 본체 출시', '③ 게임 개발', '④ 게임 출시'].map((n, i) => `<span class="${i === step ? 'on' : ''}">${n}</span>`).join('')}</div>
+    <div class="co-next"><small>지금 할 일 · 현금 ${fmtMoney(s.cashM)}</small><h2>${next[0]}</h2><p>${next[1]}</p>${timer ? btn('skip', '⏸ 멈추기', '', 'go') : btn(next[2], next[3], ready?.id, 'go')}${upcoming.length ? btn('set:tab', `🤝 곧 나올 게임 ${upcoming.length}개 계약하기`, 'deal') : ''}</div>
+    <div id="w3d"></div>
+    <div>${chips('tab', [['make', '🛠 개발실'], ['deal', `🤝 계약 ${upcoming.length || ''}`], ['games', '💿 내 게임'], ['staff', `👥 직원 ${s.staff.length}`], ['engine', '⚙ 엔진']])}</div>${body ? `<div class="co-box">${body}</div>` : ''}</div>`;
+  const mount = () => mountWorld(el.querySelector('#w3d'), {
+    target: !s.launched ? 'factory' : ready ? 'shop' : 'dev', launched: s.launched, making: s.consoleDev > 0, coding: !!dev,
+    team: ['#94a3b8', ...s.staff.map((c) => COLOR[c.role])], deals: upcoming.slice(0, 3).map(dealArt),
+    shelf: s.devGames.filter((g) => g.status === 'released').slice(-4).map((g) => art(s, g)),
+  }, (zone) => {
+    if (zone === 'factory') return actions.switchTab('hardware');
+    ui.tab = { dev: 'make', deal: 'deal', shop: 'games' }[zone];
+    actions.onStateChanged();
+    el.querySelector('.co-box')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
   if (html === last && el.querySelector('.co')) return;
   if (el.querySelector('.co input') === document.activeElement && document.activeElement) return;
   last = html;
   el.innerHTML = html;
+  mount();
   el.querySelectorAll('[data-in]').forEach((i) => { i.oninput = () => { ui[i.dataset.in] = i.value; const img = el.querySelector('#co-preview'); if (img) img.src = art(s, { title: ui.title, genre: ui.genre }); }; });
   el.querySelectorAll('[data-act]').forEach((b) => { b.onclick = () => {
     const act = b.dataset.act, id = b.dataset.id;
@@ -82,7 +107,8 @@ export function renderCompanyView(el, s, actions) {
     if (act.startsWith('set:')) ui[act.slice(4)] = id;
     else if (act === 'cdev') { if (s.cashM < consoleDevCost(s)) err = '개발비가 부족해.'; else s.consoleDev = 6; }
     else if (act === 'clanch') { s.launched = true; actions.logEvent(`${s.hardware.name} 출시!`, 'good'); }
-    else if (act === 'step') actions.stepOnce();
+    else if (act === 'open') ui.tab = 'make';
+    else if (act.startsWith('deal:')) { const r = executeGameDeal(s, id, act.slice(5)); if (r.ok) actions.toast(r.message, 'good'); else err = r.message; }
     else if (act === 'skip') {
       if (timer) { clearInterval(timer); timer = null; }
       else {
